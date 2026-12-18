@@ -1,0 +1,2670 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="showroom">
+<title>แบบทดสอบเก็บคะแนน สุขศึกษา ม.2 — การคิดวิเคราะห์และกรณีศึกษา</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+
+  /* 1. Showroom style tokens */
+  --background: #fbfbfd;
+  --surface-container-low: #f5f5f7;
+  --surface-container: #e8e8ed;
+  --surface-container-high: #dcdce1;
+
+  --on-surface: #1d1d1f;
+  --on-surface-variant: #6e6e73;
+
+  --outline: #d2d2d7;
+  --outline-variant: #e5e5ea;
+
+  --primary: #006bd6;
+  --on-primary: #ffffff;
+  --primary-container: #e8f1fd;
+  --on-primary-container: #0058b0;
+  --secondary: #bf4800;
+  --secondary-container: #fff0e6;
+  --tertiary: #1d1d1f;
+  --error: #d70015;
+  --on-error: #ffffff;
+  --error-container: #fdebec;
+
+  --data-1: #006bd6;
+  --data-2: #bf4800;
+  --data-3: #248a3d;
+  --data-4: #8944ab;
+  --data-context: #aeaeb2;
+
+  /* 2. Thai typography adaptation */
+  --font-headline: 'Noto Sans Thai', 'Inter Tight', sans-serif;
+  --font-body: 'Noto Sans Thai', 'Inter', sans-serif;
+  --font-label: 'Noto Sans Thai', 'Inter', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --rounded: 9999px;
+  --rounded-md: 0.75rem;
+  --rounded-lg: 1.25rem;
+  --rounded-full: 9999px;
+
+  --headline-tracking: 0;
+  --figure-tracking: -0.02em;
+  --tile-shadow-hover: 0 8px 28px rgb(0 0 0 / 0.08);
+  --focus-ring: 0 0 0 3px rgb(0 107 214 / 0.28);
+  --selected-ring: 0 0 0 2px var(--primary);
+  --error-ring: 0 0 0 2px var(--error);
+
+  /* 3. Shared tokens */
+  --positive: #248a3d;
+  --positive-container: #e8f6ec;
+  --warning: #bf4800;
+  --focus: #006bd6;
+
+  /* Tool / Dashboard scale */
+  --display-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.35rem);
+  --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --label-size: 0.8125rem;
+
+  /* Spacing scale */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.app-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-lg) var(--space-2xl);
+}
+.app-shell * { min-width: 0; }
+
+/* Top bar */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-lg);
+}
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+.eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--rounded-full);
+  background: var(--secondary-container);
+  color: var(--secondary);
+  font-size: var(--label-size);
+  font-weight: 600;
+}
+.chip-info {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--rounded-full);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-size: var(--label-size);
+  font-weight: 500;
+}
+.chip-positive {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--rounded-full);
+  background: var(--positive-container);
+  color: var(--positive);
+  font-size: var(--label-size);
+  font-weight: 600;
+}
+.chip-error {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--rounded-full);
+  background: var(--error-container);
+  color: var(--error);
+  font-size: var(--label-size);
+  font-weight: 600;
+}
+
+/* Headline stack */
+.headline-stack {
+  text-align: center;
+  padding-block: var(--space-lg) var(--space-xl);
+}
+.headline-stack h1 {
+  font-family: var(--font-headline);
+  font-size: var(--display-size);
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0;
+  color: var(--on-surface);
+}
+.headline-stack .lede {
+  color: var(--on-surface-variant);
+  max-width: 58ch;
+  margin: var(--space-sm) auto 0;
+  font-size: var(--subhead-size);
+  line-height: 1.55;
+}
+
+/* Tiles (Showroom borderless rounded tiles) */
+.tile {
+  background: var(--surface-container-low);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-xl) var(--space-lg);
+  border: 0;
+  transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+}
+.tile-compact {
+  padding: var(--space-lg);
+}
+.tile-figure {
+  text-align: center;
+  padding: var(--space-lg) var(--space-md);
+}
+.tile-figure .fig-label {
+  font-size: var(--label-size);
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  margin-bottom: var(--space-xs);
+}
+.tile-figure .fig-value {
+  font-family: var(--font-headline);
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--figure-tracking);
+}
+.tile-figure .fig-caption {
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  margin-top: var(--space-xs);
+}
+
+/* Grids */
+.setup-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+.stats-bento {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+.mini-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--rounded);
+  border: 0;
+  font-weight: 600;
+  font-size: var(--body-size);
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+  text-decoration: none;
+}
+.btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--on-primary-container);
+}
+.btn-secondary {
+  background: var(--surface-container);
+  color: var(--on-surface);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-container-high);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--primary);
+  padding: var(--space-sm) var(--space-md);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--primary-container);
+}
+.btn-danger {
+  background: var(--error);
+  color: var(--on-error);
+}
+.btn-sm {
+  min-height: 40px;
+  padding: var(--space-xs) var(--space-md);
+  font-size: var(--label-size);
+}
+.link-chevron::after {
+  content: " \203A";
+  font-weight: 700;
+}
+
+/* Form controls */
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.field-label {
+  font-size: var(--label-size);
+  font-weight: 600;
+  color: var(--on-surface);
+}
+.field-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.38fr) minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: end;
+}
+.input-control, .select-control {
+  width: 100%;
+  min-height: 46px;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--rounded);
+  border: 1px solid var(--outline);
+  background: var(--background);
+  color: var(--on-surface);
+  transition: box-shadow var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.select-control {
+  padding-right: var(--space-xl);
+}
+.input-control:focus-visible, .select-control:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
+}
+.input-control.is-invalid {
+  border-color: var(--error);
+  box-shadow: var(--error-ring);
+}
+
+/* Classroom 12-room pill grid */
+.room-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+.room-pill {
+  min-height: 44px;
+  border-radius: var(--rounded);
+  border: 0;
+  background: var(--background);
+  color: var(--on-surface);
+  font-weight: 600;
+  font-size: var(--body-size);
+  cursor: pointer;
+  box-shadow: 0 0 0 1px var(--outline);
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.room-pill:hover {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+.room-pill:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.room-pill[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+/* Inline feedback messages */
+.inline-msg {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--rounded-md);
+  font-size: var(--label-size);
+  font-weight: 500;
+  margin-top: var(--space-md);
+}
+.inline-msg.is-error {
+  background: var(--error-container);
+  color: var(--error);
+}
+.inline-msg.is-success {
+  background: var(--positive-container);
+  color: var(--positive);
+}
+.inline-msg.is-info {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+.inline-msg.is-warning {
+  background: var(--secondary-container);
+  color: var(--secondary);
+}
+
+/* Quiz Screen */
+.quiz-header-tile {
+  background: var(--surface-container-low);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md) var(--space-lg);
+  margin-bottom: var(--space-md);
+}
+.quiz-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+.quiz-student-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.quiz-student-name {
+  font-weight: 600;
+  color: var(--on-surface);
+}
+.quiz-progress-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+}
+
+/* Circular 30s timer */
+.timer-widget {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-md) var(--space-xs) var(--space-xs);
+  border-radius: var(--rounded-full);
+  background: var(--background);
+}
+.timer-ring-wrap {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.timer-svg {
+  width: 44px;
+  height: 44px;
+  transform: rotate(-90deg);
+}
+.timer-track {
+  fill: none;
+  stroke: var(--surface-container);
+  stroke-width: 4;
+}
+.timer-arc {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 250ms linear, stroke var(--dur-short) var(--ease-out);
+}
+.timer-widget.is-warn .timer-arc { stroke: var(--warning); }
+.timer-widget.is-danger .timer-arc { stroke: var(--error); }
+.timer-num {
+  position: absolute;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+}
+.timer-widget.is-danger .timer-num { color: var(--error); }
+.timer-label-text {
+  font-size: var(--label-size);
+  font-weight: 600;
+  color: var(--on-surface-variant);
+}
+
+/* Linear progress track */
+.progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--rounded-full);
+  background: var(--surface-container);
+  overflow: hidden;
+  margin-top: var(--space-md);
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--rounded-full);
+  background: var(--primary);
+  transition: width var(--dur-short) var(--ease-out);
+}
+
+/* Question card & options */
+.question-tile {
+  background: var(--surface-container-low);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-xl);
+}
+.question-prompt {
+  font-family: var(--font-headline);
+  font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--on-surface);
+  margin: var(--space-md) 0 var(--space-lg);
+}
+.options-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+}
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  width: 100%;
+  min-height: 54px;
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--rounded-md);
+  border: 0;
+  background: var(--background);
+  color: var(--on-surface);
+  text-align: left;
+  cursor: pointer;
+  line-height: 1.5;
+  box-shadow: 0 0 0 1px var(--outline-variant);
+  transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+.option-btn:hover {
+  background: var(--primary-container);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+.option-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.option-btn.is-selected {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  box-shadow: var(--selected-ring);
+  font-weight: 600;
+}
+.option-prefix {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--rounded-full);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: var(--label-size);
+}
+.option-btn.is-selected .option-prefix {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.quiz-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  margin-top: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--outline-variant);
+}
+
+/* Domain breakdown bars */
+.domain-list {
+  display: grid;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+.domain-row {
+  display: grid;
+  gap: var(--space-xs);
+}
+.domain-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font-size: var(--label-size);
+  font-weight: 600;
+}
+.domain-bar-track {
+  height: 10px;
+  border-radius: var(--rounded-full);
+  background: var(--surface-container);
+  overflow: hidden;
+}
+.domain-bar-fill {
+  height: 100%;
+  border-radius: var(--rounded-full);
+  background: var(--data-1);
+  transition: width var(--dur-long) var(--ease-out);
+}
+
+/* Review list */
+.segmented {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: var(--rounded-full);
+  background: var(--surface-container);
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.seg-btn {
+  min-height: 36px;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--rounded-full);
+  border: 0;
+  background: transparent;
+  color: var(--on-surface-variant);
+  font-size: var(--label-size);
+  font-weight: 600;
+  cursor: pointer;
+}
+.seg-btn.is-active {
+  background: var(--background);
+  color: var(--on-surface);
+}
+.review-list {
+  display: grid;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+.review-item {
+  background: var(--background);
+  border-radius: var(--rounded-md);
+  padding: var(--space-lg);
+  box-shadow: 0 0 0 1px var(--outline-variant);
+}
+.review-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-sm);
+}
+.review-q-title {
+  font-weight: 600;
+  margin: 0 0 var(--space-sm);
+  color: var(--on-surface);
+}
+.review-answers {
+  display: grid;
+  gap: var(--space-xs);
+  font-size: var(--label-size);
+}
+.review-explain {
+  margin-top: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--rounded-md);
+  background: var(--surface-container-low);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+}
+
+/* Teacher Panel */
+.teacher-panel {
+  margin-top: var(--space-xl);
+  background: var(--surface-container-low);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-xl);
+}
+.teacher-tabs {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-lg);
+}
+.code-box {
+  background: var(--on-surface);
+  color: var(--background);
+  padding: var(--space-md);
+  border-radius: var(--rounded-md);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  max-height: 320px;
+  white-space: pre;
+}
+
+/* Table */
+.table-wrap {
+  overflow-x: auto;
+  background: var(--background);
+  border-radius: var(--rounded-md);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--label-size);
+}
+th, td {
+  padding: var(--space-sm) var(--space-md);
+  text-align: left;
+  border-bottom: 1px solid var(--outline-variant);
+}
+th {
+  color: var(--on-surface-variant);
+  font-weight: 600;
+  background: var(--surface-container-low);
+}
+td.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Utilities */
+.is-hidden { display: none !important; }
+.stack-sm { display: grid; gap: var(--space-sm); }
+.stack-md { display: grid; gap: var(--space-md); }
+.stack-lg { display: grid; gap: var(--space-lg); }
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+.muted { color: var(--on-surface-variant); }
+.section-title {
+  font-family: var(--font-headline);
+  font-size: var(--headline-size);
+  font-weight: 700;
+  margin: 0 0 var(--space-sm);
+  color: var(--on-surface);
+}
+
+@media (max-width: 780px) {
+  .setup-grid { grid-template-columns: minmax(0, 1fr); }
+  .stats-bento { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .app-shell { padding: var(--space-md) var(--space-md) var(--space-xl); }
+  .tile, .question-tile, .teacher-panel { padding: var(--space-lg) var(--space-md); }
+  .room-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .field-row { grid-template-columns: minmax(0, 1fr); }
+  .mini-figures { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-bar">
+    <div class="brand-group">
+      <span class="eyebrow-pill">สุขศึกษา ม.2 · มาตรฐาน พ 5.1</span>
+      <span id="sync-status-chip" class="chip-info">โหมดบันทึกในระบบ</span>
+    </div>
+    <div class="row-actions">
+      <button type="button" id="btn-toggle-teacher" class="btn btn-secondary btn-sm" onclick="toggleTeacherDrawer()">สำหรับครูผู้สอน</button>
+    </div>
+  </header>
+
+  <section id="hero-header" class="headline-stack">
+    <h1>แบบทดสอบเก็บคะแนนวิชาสุขศึกษา ม.2</h1>
+    <p class="lede">เน้นการคิดวิเคราะห์และกรณีศึกษา เรื่อง การช่วยเหลือฟื้นฟูผู้ติดสารเสพติดและการหลีกเลี่ยงพฤติกรรมเสี่ยง จำนวน 40 ข้อ จับเวลา 30 วินาทีต่อข้อ</p>
+  </section>
+
+  <!-- SCREEN 1: REGISTRATION & LOCKED VIEW -->
+  <main id="screen-setup">
+    <div id="locked-banner" class="tile stack-md is-hidden" style="margin-bottom: var(--space-lg);">
+      <div class="row-actions" style="justify-content: space-between;">
+        <div class="stack-sm">
+          <span class="chip-positive" style="width: fit-content;">บันทึกสิทธิ์การสอบครบ 1 ครั้งแล้ว</span>
+          <h2 class="section-title" style="margin: 0;">คุณได้ส่งแบบทดสอบเรียบร้อยแล้ว</h2>
+          <p id="locked-summary-text" class="muted" style="margin: 0;"></p>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn btn-primary" onclick="openSavedResultView()">ดูผลคะแนนและเฉลย</button>
+        </div>
+      </div>
+
+      <div style="border-top: 1px solid var(--outline-variant); padding-top: var(--space-md);">
+        <div class="field-row" style="grid-template-columns: minmax(0, 1fr) auto;">
+          <div class="field-group">
+            <label class="field-label" for="unlock-pass-setup">ต้องการทำซ้ำ? กรอกรหัสผ่านของครูเพื่อปลดล็อก</label>
+            <input type="password" id="unlock-pass-setup" class="input-control" placeholder="กรอกรหัสผ่านครูผู้สอน">
+          </div>
+          <button type="button" class="btn btn-secondary" onclick="unlockRetake('unlock-pass-setup', 'unlock-msg-setup')">ปลดล็อกทำซ้ำ</button>
+        </div>
+        <div id="unlock-msg-setup" class="inline-msg is-hidden"></div>
+      </div>
+    </div>
+
+    <div id="registration-grid" class="setup-grid">
+      <section class="tile stack-lg" aria-labelledby="reg-heading">
+        <div>
+          <h2 id="reg-heading" class="section-title">ลงทะเบียนเข้าทำแบบทดสอบ</h2>
+          <p class="muted" style="margin: 0;">เข้าทำได้ฟรีโดยไม่ต้องใช้อีเมล เลือกห้องเรียนและกรอกข้อมูลให้ครบถ้วนก่อนกดเริ่ม</p>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">1. เลือกห้องเรียน (12 ห้อง: ม.2/1 – ม.2/12)</span>
+          <div id="room-grid" class="room-grid" role="group" aria-label="เลือกห้องเรียน"></div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label" for="input-student-no">2. เลขที่</label>
+            <input type="number" id="input-student-no" class="input-control" min="1" max="60" inputmode="numeric" placeholder="เช่น 15">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="input-student-name">3. ชื่อ-นามสกุล (ใส่คำนำหน้า)</label>
+            <input type="text" id="input-student-name" class="input-control" placeholder="เช่น ด.ญ. ใจดี รักเรียน">
+          </div>
+        </div>
+
+        <div id="reg-error" class="inline-msg is-error is-hidden" role="alert"></div>
+
+        <div class="row-actions" style="justify-content: space-between;">
+          <span class="muted" style="font-size: var(--label-size);">* ระบบสุ่มลำดับข้อสอบและตัวเลือกอัตโนมัติ</span>
+          <button type="button" id="btn-start-quiz" class="btn btn-primary link-chevron" onclick="startQuiz()">เริ่มทำแบบทดสอบ 40 ข้อ</button>
+        </div>
+      </section>
+
+      <aside class="stack-md">
+        <div class="mini-figures">
+          <div class="tile tile-figure">
+            <div class="fig-label">จำนวนข้อสอบ</div>
+            <div class="fig-value">40 ข้อ</div>
+            <div class="fig-caption">คิดวิเคราะห์และกรณีศึกษา</div>
+          </div>
+          <div class="tile tile-figure">
+            <div class="fig-label">เวลาต่อข้อ</div>
+            <div class="fig-value">30 วิ</div>
+            <div class="fig-caption">หมดเวลาเลื่อนข้อถัดไปทันที</div>
+          </div>
+        </div>
+
+        <div class="tile tile-compact stack-sm">
+          <h3 style="margin: 0; font-size: var(--subhead-size);">กติกาและขอบเขตเนื้อหา</h3>
+          <ul style="margin: 0; padding-left: 1.25rem; color: var(--on-surface-variant); font-size: var(--label-size); display: grid; gap: var(--space-xs);">
+            <li>ทำได้คนละ 1 ครั้ง หากต้องการทำซ้ำต้องให้ครูผู้สอนกรอกรหัสผ่านปลดล็อก</li>
+            <li>ครอบคลุมการบำบัดแบบผู้ป่วยนอก (Matrix) และผู้ป่วยใน 4 ขั้นตอน</li>
+            <li>รูปแบบบำบัดทางกาย จิตใจ ชุมชนบำบัด 3 ระยะ และแนวทางศาสนา</li>
+            <li>ปัจจัยฟื้นฟูหลังบำบัด แหล่งช่วยเหลือ (สบยช./ศูนย์เกิดใหม่/เอกชน) และพฤติกรรมเสี่ยง</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- SCREEN 2: ACTIVE QUIZ -->
+  <section id="screen-quiz" class="is-hidden" aria-live="polite">
+    <div class="quiz-header-tile">
+      <div class="quiz-meta-row">
+        <div class="quiz-student-meta">
+          <div id="quiz-student-badge" class="quiz-student-name"></div>
+          <div class="quiz-progress-meta">
+            <span id="quiz-counter-text">ข้อที่ 1 จาก 40</span>
+            <span id="quiz-category-chip" class="chip-info"></span>
+          </div>
+        </div>
+
+        <div id="timer-widget" class="timer-widget">
+          <div class="timer-ring-wrap">
+            <svg class="timer-svg" viewBox="0 0 44 44" aria-hidden="true">
+              <circle class="timer-track" cx="22" cy="22" r="18"></circle>
+              <circle id="timer-arc" class="timer-arc" cx="22" cy="22" r="18" stroke-dasharray="113.1" stroke-dashoffset="0"></circle>
+            </svg>
+            <span id="timer-seconds" class="timer-num">30</span>
+          </div>
+          <span class="timer-label-text">วินาที</span>
+        </div>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div id="quiz-progress-fill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="question-tile">
+      <span id="question-type-badge" class="eyebrow-pill">กรณีศึกษาวิเคราะห์</span>
+      <h2 id="question-text" class="question-prompt"></h2>
+
+      <div id="options-container" class="options-list" role="radiogroup" aria-label="ตัวเลือกคำตอบ"></div>
+
+      <div class="quiz-footer-row">
+        <span id="quiz-selection-hint" class="muted" style="font-size: var(--label-size);">เลือก 1 คำตอบที่ถูกต้องที่สุดก่อนหมดเวลา</span>
+        <button type="button" id="btn-next-question" class="btn btn-primary link-chevron" onclick="submitCurrentQuestion()" disabled>ส่งคำตอบและไปข้อถัดไป</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: IMMEDIATE RESULTS & REVIEW -->
+  <section id="screen-results" class="is-hidden">
+    <div class="stats-bento">
+      <div class="tile tile-figure">
+        <div class="fig-label">คะแนนรวมที่ได้</div>
+        <div id="res-score-val" class="fig-value">0 / 40</div>
+        <div id="res-grade-chip" class="chip-info" style="margin-top: var(--space-sm);">สรุปผลทันที</div>
+      </div>
+      <div class="tile tile-figure">
+        <div class="fig-label">ร้อยละและเวลาที่ใช้</div>
+        <div id="res-percent-val" class="fig-value">0%</div>
+        <div id="res-time-caption" class="fig-caption">ใช้เวลา 0 นาที 0 วินาที</div>
+      </div>
+      <div class="tile tile-figure">
+        <div class="fig-label">สถิติการตอบรายข้อ</div>
+        <div id="res-correct-val" class="fig-value">0 ถูก</div>
+        <div id="res-breakdown-caption" class="fig-caption">ผิด 0 ข้อ · หมดเวลา 0 ข้อ</div>
+      </div>
+    </div>
+
+    <!-- Submission status to Google Sheets -->
+    <div class="tile tile-compact stack-sm" style="margin-bottom: var(--space-lg);">
+      <div class="row-actions" style="justify-content: space-between;">
+        <div class="stack-sm">
+          <div style="font-weight: 700;">สถานะการส่งคะแนนเข้า Google Sheets</div>
+          <div id="res-student-summary" class="muted" style="font-size: var(--label-size);"></div>
+          <div id="res-post-status" class="inline-msg is-info" style="margin-top: var(--space-xs);">กำลังเตรียมข้อมูล...</div>
+        </div>
+        <div class="row-actions">
+          <button type="button" id="btn-retry-post" class="btn btn-secondary btn-sm" onclick="retryPostLastResult()">ส่งคะแนนเข้า Sheets อีกครั้ง</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Competency breakdown -->
+    <div class="tile tile-compact" style="margin-bottom: var(--space-lg);">
+      <h2 class="section-title">ผลวิเคราะห์สมรรถนะรายหมวด (5 ด้าน)</h2>
+      <div id="domain-breakdown-list" class="domain-list"></div>
+    </div>
+
+    <!-- Teacher Unlock for Retake on Results Page -->
+    <div class="tile tile-compact stack-sm" style="margin-bottom: var(--space-lg);">
+      <h3 style="margin: 0; font-size: var(--subhead-size);">สิทธิ์การทำซ้ำ (ต้องใช้รหัสผ่านของครู)</h3>
+      <div class="field-row" style="grid-template-columns: minmax(0, 1fr) auto;">
+        <div class="field-group">
+          <label class="field-label" for="unlock-pass-results">รหัสผ่านครูผู้สอนเพื่อปลดล็อกทำซ้ำ</label>
+          <input type="password" id="unlock-pass-results" class="input-control" placeholder="กรอกรหัสผ่านครูเพื่ออนุญาตให้ทำใหม่">
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="unlockRetake('unlock-pass-results', 'unlock-msg-results')">ปลดล็อกทำซ้ำ</button>
+      </div>
+      <div id="unlock-msg-results" class="inline-msg is-hidden"></div>
+    </div>
+
+    <!-- Answer Review -->
+    <div class="tile tile-compact">
+      <div class="row-actions" style="justify-content: space-between;">
+        <h2 class="section-title" style="margin: 0;">ทบทวนคำตอบและเฉลยวิเคราะห์</h2>
+        <div class="segmented" role="group" aria-label="ตัวกรองเฉลย">
+          <button type="button" class="seg-btn is-active" data-filter="all" onclick="setReviewFilter('all', this)">ทั้งหมด (40)</button>
+          <button type="button" class="seg-btn" data-filter="wrong" onclick="setReviewFilter('wrong', this)">เฉพาะข้อที่ผิด / หมดเวลา</button>
+          <button type="button" class="seg-btn" data-filter="correct" onclick="setReviewFilter('correct', this)">เฉพาะข้อที่ถูก</button>
+        </div>
+      </div>
+      <div id="review-list" class="review-list"></div>
+    </div>
+  </section>
+
+  <!-- TEACHER PANEL (PASSWORD PROTECTED) -->
+  <section id="teacher-drawer" class="teacher-panel is-hidden" aria-labelledby="teacher-heading">
+    <div class="row-actions" style="justify-content: space-between; margin-bottom: var(--space-md);">
+      <div>
+        <span class="eyebrow-pill">แผงจัดการสำหรับครูผู้สอน</span>
+        <h2 id="teacher-heading" class="section-title" style="margin: var(--space-xs) 0 0;">ตั้งค่า Google Sheets และตรวจสอบคะแนน</h2>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="toggleTeacherDrawer()">ปิดหน้าต่าง</button>
+    </div>
+
+    <!-- Teacher Auth Gate -->
+    <div id="teacher-auth-gate" class="stack-md">
+      <p class="muted" style="margin: 0;">กรอกรหัสผ่านครูผู้สอนเพื่อตั้งค่า Google Apps Script Web App URL ดูตารางคะแนนแยกห้องเรียน และปลดล็อกสิทธิ์นักเรียน</p>
+      <div class="field-row" style="grid-template-columns: minmax(0, 1fr) auto;">
+        <div class="field-group">
+          <label class="field-label" for="teacher-gate-pass">รหัสผ่านครูผู้สอน</label>
+          <input type="password" id="teacher-gate-pass" class="input-control" placeholder="กรอกรหัสผ่านครู">
+        </div>
+        <button type="button" class="btn btn-primary" onclick="authenticateTeacher()">เข้าสู่แผงครูผู้สอน</button>
+      </div>
+      <div id="teacher-gate-msg" class="inline-msg is-hidden"></div>
+    </div>
+
+    <!-- Teacher Unlocked Content -->
+    <div id="teacher-unlocked-body" class="is-hidden stack-lg">
+      <div class="teacher-tabs" role="tablist">
+        <button type="button" class="btn btn-primary btn-sm" data-tab="scores" onclick="switchTeacherTab('scores', this)">ตารางคะแนนแยกห้อง (เรียงเลขที่)</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-tab="config" onclick="switchTeacherTab('config', this)">ตั้งค่า URL และรหัสผ่าน</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-tab="gas" onclick="switchTeacherTab('gas', this)">โค้ด Google Apps Script</button>
+      </div>
+
+      <!-- TAB 1: SCORES TABLE -->
+      <div id="tab-scores" class="stack-md">
+        <div class="row-actions" style="justify-content: space-between;">
+          <div class="field-group" style="min-width: 180px;">
+            <label class="field-label" for="teacher-room-filter">กรองตามห้องเรียน</label>
+            <select id="teacher-room-filter" class="select-control" onchange="renderTeacherTable()">
+              <option value="ALL">ทุกห้องเรียน (ม.2/1 – ม.2/12)</option>
+            </select>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="exportScoresCsv()">ส่งออกไฟล์ CSV</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="unlockCurrentDeviceFromTeacher()">ปลดล็อกเครื่องนี้ให้สอบใหม่</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ห้องเรียน</th>
+                <th>เลขที่</th>
+                <th>ชื่อ-นามสกุล</th>
+                <th>คะแนน</th>
+                <th>ร้อยละ</th>
+                <th>เวลาที่ใช้</th>
+                <th>สถานะ Sheets</th>
+              </tr>
+            </thead>
+            <tbody id="teacher-scores-tbody"></tbody>
+          </table>
+        </div>
+        <div id="teacher-table-msg" class="inline-msg is-hidden"></div>
+      </div>
+
+      <!-- TAB 2: CONFIG -->
+      <div id="tab-config" class="stack-md is-hidden">
+        <div class="field-group">
+          <label class="field-label" for="input-gas-url">Google Apps Script Web App URL (สำหรับส่งข้อมูลแบบ POST)</label>
+          <input type="text" id="input-gas-url" class="input-control" placeholder="วาง URL ที่ได้จากการ Deploy เช่น script.google.com/macros/s/.../exec">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="input-new-teacher-pass">เปลี่ยนรหัสผ่านครูผู้สอน (ค่าเริ่มต้นคือ M2HEALTH)</label>
+          <input type="text" id="input-new-teacher-pass" class="input-control" placeholder="ตั้งรหัสผ่านใหม่ (เว้นว่างหากใช้รหัสเดิม)">
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn btn-primary" onclick="saveTeacherConfig()">บันทึกการตั้งค่า</button>
+          <button type="button" class="btn btn-secondary" onclick="testGasConnection()">ทดสอบส่งข้อมูลจำลอง (POST)</button>
+        </div>
+        <div id="teacher-config-msg" class="inline-msg is-hidden"></div>
+      </div>
+
+      <!-- TAB 3: GAS CODE -->
+      <div id="tab-gas" class="stack-md is-hidden">
+        <p class="muted" style="margin: 0; font-size: var(--label-size);">คัดลอกโค้ดด้านล่างไปวางใน Google Sheets &gt; ส่วนขยาย (Extensions) &gt; Apps Script แล้วกด Deploy &gt; New deployment &gt; Web app (Execute as: Me, Who has access: Anyone) จากนั้นนำ Web App URL มาวางในแท็บ "ตั้งค่า URL"</p>
+        <div class="row-actions">
+          <button type="button" class="btn btn-primary btn-sm" onclick="copyGasScript()">คัดลอกโค้ด Code.gs</button>
+          <span id="copy-gas-msg" class="muted" style="font-size: var(--label-size);"></span>
+        </div>
+        <pre id="gas-code-block" class="code-box"></pre>
+      </div>
+    </div>
+  </section>
+</div>
+
+<api-shim></api-shim>
+<script>
+// =========================================================================
+// 1. CONSTANTS & QUESTION BANK (40 Analytical & Case-Study Questions)
+// =========================================================================
+const CLASSROOMS = [
+  `ม.2/1`, `ม.2/2`, `ม.2/3`, `ม.2/4`, `ม.2/5`, `ม.2/6`,
+  `ม.2/7`, `ม.2/8`, `ม.2/9`, `ม.2/10`, `ม.2/11`, `ม.2/12`
+];
+
+const OPTION_PREFIXES = [`ก`, `ข`, `ค`, `ง`];
+const TIME_PER_QUESTION = 30;
+const TIMER_CIRCUMFERENCE = 113.1;
+
+const GAS_SCRIPT_TEMPLATE = `function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheetName = data.classroom || "ไม่ระบุห้อง";
+    var sheet = ss.getSheetByName(sheetName);
+
+    if (!sheet) {
+      sheet = ss.insertSheet(sheetName);
+      sheet.appendRow([
+        "เลขที่", "ชื่อ-นามสกุล", "คะแนน", "คะแนนเต็ม",
+        "ร้อยละ (%)", "เวลาที่ใช้ (วินาที)", "วันเวลาที่บันทึก"
+      ]);
+      sheet.getRange(1, 1, 1, 7).setFontWeight("bold");
+      sheet.setFrozenRows(1);
+    }
+
+    var studentNo = Number(data.studentNo);
+    var rows = sheet.getDataRange().getValues();
+    var foundRow = -1;
+    for (var i = 1; i < rows.length; i++) {
+      if (Number(rows[i][0]) === studentNo) {
+        foundRow = i + 1;
+        break;
+      }
+    }
+
+    var rowValues = [
+      studentNo,
+      data.studentName || "",
+      Number(data.score),
+      Number(data.totalQuestions || 40),
+      Number(data.percent),
+      Number(data.durationSeconds),
+      data.submittedAt || new Date().toISOString()
+    ];
+
+    if (foundRow > 1) {
+      sheet.getRange(foundRow, 1, 1, 7).setValues([rowValues]);
+    } else {
+      sheet.appendRow(rowValues);
+    }
+
+    var lastRow = sheet.getLastRow();
+    if (lastRow > 2) {
+      sheet.getRange(2, 1, lastRow - 1, 7).sort({ column: 1, ascending: true });
+    }
+
+    return ContentService.createTextOutput(
+      JSON.stringify({ status: "ok", classroom: sheetName, studentNo: studentNo })
+    ).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(
+      JSON.stringify({ status: "error", message: err.toString() })
+    ).setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+const QUESTION_BANK = [
+  // หมวด 1: การบำบัดรักษาประเภทผู้ป่วยนอก (Matrix Program)
+  {
+    id: 1,
+    domain: `ระบบบำบัดผู้ป่วยนอก`,
+    prompt: `นายเอก อายุ 17 ปี ติดยาบ้ามานาน 5 เดือน ร่างกายแข็งแรง ไม่มีภาวะแทรกซ้อนรุนแรง และสมัครใจเลิกยาโดยยังต้องไปเรียนตามปกติ แนวทางบำบัดตามขั้นตอนกระทรวงสาธารณสุขข้อใดเหมาะสมที่สุด?`,
+    options: [
+      `เข้ารับการบำบัดแบบผู้ป่วยนอกตามระบบนัดหมาย (Matrix Program) ระยะเวลา 4 เดือน และติดตามต่อ 1 ปี`,
+      `เข้ารับการบำบัดแบบผู้ป่วยในเพื่อหักดิบและพักรักษาตัวประจำในโรงพยาบาลต่อเนื่อง 1 ปี`,
+      `ซื้อยาสมุนไพรจากร้านค้าทั่วไปมารับประทานเองที่บ้านโดยไม่ต้องพบแพทย์`,
+      `หยุดเรียนทันทีเพื่อเข้าค่ายชุมชนบำบัดระยะยาว 3–5 ปี`
+    ],
+    correct: 0,
+    explain: `ผู้ติดสารกระตุ้นประสาท (ยาบ้า ไอซ์ โคเคน) ที่สมัครใจและไม่มีภาวะแทรกซ้อนรุนแรง เหมาะกับการบำบัดแบบผู้ป่วยนอก (Matrix Program) 4 เดือน และติดตามผลต่ออีก 1 ปี`
+  },
+  {
+    id: 2,
+    domain: `ระบบบำบัดผู้ป่วยนอก`,
+    prompt: `ในช่วง 2 เดือนแรกของการบำบัดผู้ป่วยนอก พ่อแม่ของ ด.ช.ต้น กังวลและไม่เข้าใจขั้นตอนรักษา เจ้าหน้าที่จึงนัดทั้ง ด.ช.ต้น และครอบครัวมาคุยสัปดาห์ละ 1 ครั้ง รวม 8 ครั้ง กิจกรรมนี้มีเป้าหมายหลักเพื่ออะไร?`,
+    options: [
+      `สร้างความเข้าใจร่วมกันถึงกระบวนการบำบัดและเตรียมความช่วยเหลือหากผู้ป่วยกลับไปเสพซ้ำ`,
+      `ทดสอบความอดทนของร่างกายผู้ป่วยด้วยการใช้เครื่องกระตุ้นไฟฟ้ากำลังต่ำ`,
+      `ประเมินทักษะการประกอบอาชีพก่อนส่งผู้ป่วยกลับเข้าทำงานนอกศูนย์`,
+      `จ่ายยาเมทาโดนทดแทนยาบ้าให้ครอบครัวเป็นผู้เก็บรักษาและแบ่งให้กินเอง`
+    ],
+    correct: 0,
+    explain: `ขั้นการให้คำปรึกษารายบุคคลและครอบครัว (Individual/Conjoint Sessions) มีเป้าหมายให้เกิดความเข้าใจร่วมกันและช่วยวางแผนรับมือกรณีกลับไปเสพซ้ำ`
+  },
+  {
+    id: 3,
+    domain: `ระบบบำบัดผู้ป่วยนอก`,
+    prompt: `น.ส.ฝ้าย เพิ่งหยุดเสพไอซ์ได้ 1 สัปดาห์ แต่มักเกิดอาการหงุดหงิดทุกครั้งเมื่อเดินผ่านซอยเดิมที่เคยซื้อยา แพทย์จึงจัดให้เข้า "กลุ่มฝึกทักษะและการเลิกสารเสพติดระยะเริ่มต้น" เพื่อช่วยพัฒนาสิ่งใด?`,
+    options: [
+      `ตระหนักถึงปัจจัยกระตุ้นจากการใช้ยา และฝึกจัดการกับความคิด อารมณ์ และพฤติกรรม`,
+      `เรียนรู้การทำบัญชีครัวเรือนและฝึกอาชีพเสริมเพื่อเตรียมความพร้อมทำงาน`,
+      `แลกเปลี่ยนประสบการณ์การทำงานกับผู้ที่จบโปรแกรมมาแล้ว 5 ปี`,
+      `ตรวจเอกซเรย์ปอดและตรวจเลือดเพื่อรักษาโรคแทรกซ้อนเฉียบพลัน`
+    ],
+    correct: 0,
+    explain: `กลุ่มฝึกทักษะและการเลิกสารเสพติดระยะเริ่มต้น (Early Recovery Skill Group) เข้ากลุ่มสัปดาห์ละ 2 ครั้งใน 1 เดือน (8 ครั้ง) เพื่อรู้ทันสิ่งกระตุ้นและจัดการความคิด อารมณ์ พฤติกรรม`
+  },
+  {
+    id: 4,
+    domain: `ระบบบำบัดผู้ป่วยนอก`,
+    prompt: `นายบอยหยุดเสพสารกระตุ้นประสาทได้ 2 เดือนแล้ว แต่เมื่อว่างงานและเครียดมักคิดอยากกลับไปเสพอีก กิจกรรมใน "กลุ่มป้องกันการกลับไปติดสารเสพติด" (32 ครั้ง ใน 4 เดือน) จะช่วยนายบอยด้วยวิธีใด?`,
+    options: [
+      `เสริมสร้างทักษะการใช้ชีวิต เช่น วิธีจัดการอารมณ์และการใช้เวลาว่างให้เกิดประโยชน์`,
+      `ใช้ยาสมุนไพรจากรากและเปลือกไม้ช่วยขับพิษยาออกจากร่างกาย`,
+      `ปฐมนิเทศเพื่อชี้แจงกฎระเบียบการพักค้างคืนในหอผู้ป่วยใน`,
+      `สัมภาษณ์ประวัติครอบครัวและชั่งน้ำหนักเพื่อลงทะเบียนรักษาใหม่`
+    ],
+    correct: 0,
+    explain: `กลุ่มป้องกันการกลับไปติดสารเสพติด (Relapse Prevention Group) เป็นขั้นตอนสำคัญที่สร้างทักษะชีวิต การจัดการอารมณ์ และการใช้เวลาว่างให้เป็นประโยชน์เพื่อไม่ให้ติดซ้ำ`
+  },
+  {
+    id: 5,
+    domain: `ระบบบำบัดผู้ป่วยนอก`,
+    prompt: `ครอบครัวของนายก้องมักตำหนิและดุด่าอย่างรุนแรงเมื่อเห็นนายก้องอ่อนเพลียระหว่างเลิกยา หากครอบครัวได้เข้าร่วม "กลุ่มการให้ความรู้กับครอบครัว" (10 ครั้ง) จะเกิดการเปลี่ยนแปลงเชิงบวกใดมากที่สุด?`,
+    options: [
+      `เข้าใจกระบวนการติดสารเสพติดและการเลิกเสพ ทำให้ปรับท่าทีมาช่วยเหลืออย่างถูกวิธี`,
+      `สามารถปรับเพิ่มลดขนาดยาทดแทนให้ผู้ป่วยรับประทานเองได้โดยไม่ต้องพบแพทย์`,
+      `ผู้ป่วยไม่จำเป็นต้องเข้าร่วมกลุ่มฝึกทักษะระยะเริ่มต้นอีกต่อไป`,
+      `ครอบครัวจะแยกผู้ป่วยให้อยู่ลำพังเพื่อลดการพูดคุยที่อาจกระทบกระเทือนจิตใจ`
+    ],
+    correct: 0,
+    explain: `กลุ่มการให้ความรู้กับครอบครัว (Family Education) ช่วยให้ผู้ป่วยและครอบครัวเข้าใจธรรมชาติของการติดและกระบวนการเลิกยา เพื่อร่วมมือกันได้อย่างเหมาะสม`
+  },
+  {
+    id: 6,
+    domain: `ระบบบำบัดผู้ป่วยนอก`,
+    prompt: `นายนนท์ใกล้จบโปรแกรมบำบัดแบบผู้ป่วยนอก แต่กังวลว่าจะปรับตัวเข้ากับสังคมโดยไม่พึ่งยาได้อย่างไร "กลุ่มสนับสนุนทางสังคม (Social Support Group)" ช่วยสร้างความมั่นใจให้นายนนท์ผ่านกลไกใด?`,
+    options: [
+      `เปิดโอกาสให้แลกเปลี่ยนประสบการณ์ตรงจากผู้ที่จบโปรแกรมไปแล้วกับผู้ที่กำลังจะจบโปรแกรม`,
+      `จัดอบรมธรรมะอย่างเคร่งครัดและงดการติดต่อสื่อสารกับบุคคลภายนอกศูนย์`,
+      `ใช้คลื่นแม่เหล็กไฟฟ้ากระตุ้นตามจุดต่าง ๆ เพื่อลดความวิตกกังวล`,
+      `นัดตรวจปัสสาวะสัปดาห์ละ 3 ครั้งเพื่อใช้เป็นหลักฐานในการสมัครงาน`
+    ],
+    correct: 0,
+    explain: `กลุ่มสนับสนุนทางสังคมช่วยให้ผู้ป่วยเรียนรู้การใช้ชีวิตในสังคมโดยไม่ใช้ยา ผ่านการแลกเปลี่ยนประสบการณ์จากรุ่นพี่ที่จบโปรแกรมไปแล้ว`
+  },
+  {
+    id: 7,
+    domain: `ระบบบำบัดผู้ป่วยนอก`,
+    prompt: `จากข้อสอบเน้นสมรรถนะ นักเรียนคนหนึ่งเข้าใจว่า "การบำบัดแบบผู้ป่วยนอก คือการไปนอนพักรักษาตัวที่ศูนย์บำบัดช่วงกลางคืนแล้วออกมาเรียนตอนกลางวัน" ความเข้าใจนี้คลาดเคลื่อนอย่างไร?`,
+    options: [
+      `ผู้ป่วยนอกไม่ต้องอยู่บำบัดประจำที่โรงพยาบาล แต่มาพบแพทย์ตามนัดเพื่อประเมินอาการ รับยา หรือเข้ากลุ่ม`,
+      `ผู้ป่วยนอกต้องพักประจำในโรงพยาบาลตลอด 4 เดือนแรกจึงจะได้รับอนุญาตให้กลับบ้าน`,
+      `ผู้ป่วยนอกใช้เฉพาะกับผู้ติดสารเสพติดที่มีโรคแทรกซ้อนทางกายขั้นรุนแรงเท่านั้น`,
+      `ผู้ป่วยนอกไม่มีการนัดติดตามผลภายหลังจบกระบวนการรักษา`
+    ],
+    correct: 0,
+    explain: `การบำบัดประเภทผู้ป่วยนอกเป็นการรักษาที่แพทย์ประเมินอาการ นัดเข้ากลุ่ม หรือให้ยารับประทานสม่ำเสมอ โดยไม่ต้องอยู่ประจำที่โรงพยาบาล`
+  },
+  {
+    id: 8,
+    domain: `ระบบบำบัดผู้ป่วยนอก`,
+    prompt: `หลังนายพีทผ่านโปรแกรมผู้ป่วยนอกครบ 4 เดือนแล้ว เหตุใดระบบสาธารณสุขจึงยังต้องมีขั้นตอน "การติดตาม" ต่อเนื่องอีกประมาณ 1 ปี?`,
+    options: [
+      `เพื่อช่วยเหลือประคับประคอง ส่งเสริมให้หยุดใช้ยาต่อเนื่อง และป้องกันการกลับไปเสพซ้ำ`,
+      `เพื่อลงโทษผู้ป่วยหากพบว่ามีพฤติกรรมไม่พึงประสงค์ในระหว่างทำงาน`,
+      `เพื่อเริ่มต้นขั้นตอนการชั่งน้ำหนัก เอกซเรย์ และลงทะเบียนผู้ป่วยในรอบใหม่`,
+      `เพื่อค่อย ๆ เพิ่มปริมาณสารเสพติดให้ร่างกายคุ้นเคยก่อนหยุดขาด`
+    ],
+    correct: 0,
+    explain: `ขั้นตอนการติดตามมีไว้ประคับประคอง สนับสนุนให้ผู้ผ่านการบำบัดหยุดใช้ยาได้จริงในชีวิตประจำวัน และป้องกันการเสพซ้ำ`
+  },
+
+  // หมวด 2: การบำบัดรักษาประเภทผู้ป่วยใน 4 ขั้นตอน
+  {
+    id: 9,
+    domain: `ระบบบำบัดผู้ป่วยใน 4 ขั้น`,
+    prompt: `เมื่อผู้ปกครองพาลูกที่ติดสารเสพติดรุนแรงมารับการรักษา เจ้าหน้าที่ได้สัมภาษณ์ประวัติ ชั่งน้ำหนัก เอกซเรย์ ตรวจเลือด ตรวจปัสสาวะ และชวนครอบครัวให้กำลังใจ การดำเนินการนี้อยู่ในขั้นใดและมีเป้าหมายใด?`,
+    options: [
+      `ขั้นตอนเตรียม (Pre-admission) เพื่อตรวจสุขภาพและชักจูงให้ผู้ป่วยเต็มใจเข้ารับการบำบัด`,
+      `ขั้นถอนพิษยา เพื่อระงับอาการลงแดงทางร่างกายในทันที`,
+      `ขั้นฟื้นฟูสมรรถภาพ เพื่อปรับเปลี่ยนบุคลิกภาพและฝึกอาชีพก่อนกลับบ้าน`,
+      `ขั้นติดตามผล เพื่อประเมินความเสี่ยงในการกลับไปเสพซ้ำ`
+    ],
+    correct: 0,
+    explain: `ขั้นตอนเตรียม (Pre-admission) ศึกษาข้อมูลประวัติ ตรวจร่างกาย เอกซเรย์ เลือด ปัสสาวะ และจูงใจให้ผู้ป่วยและครอบครัวร่วมมือในการบำบัด`
+  },
+  {
+    id: 10,
+    domain: `ระบบบำบัดผู้ป่วยใน 4 ขั้น`,
+    prompt: `ในการวิเคราะห์ขั้นตอนการบำบัดผู้ป่วยในทั้ง 4 ขั้น เหตุใด "ขั้นถอนพิษยา (Detoxification)" จึงมักเป็นอุปสรรคและความยากลำบากสูงสุดของผู้ป่วย?`,
+    options: [
+      `ผู้ป่วยต้องเผชิญอาการถอนยาทางกายอย่างหนัก ต้องใช้ความพยายามและความตั้งใจสูงในการผ่านพ้น`,
+      `เป็นขั้นที่ใช้เวลานานถึง 3–5 ปี จึงทำให้ผู้ป่วยคิดถึงบ้านและท้อแท้`,
+      `เป็นขั้นที่ห้ามไม่ให้แพทย์ใช้ยาบรรเทาอาการหรือรักษาโรคแทรกซ้อนใด ๆ`,
+      `เป็นขั้นที่ห้ามครอบครัวมาเยี่ยมหรือติดต่อสื่อสารกับผู้ป่วยโดยเด็ดขาด`
+    ],
+    correct: 0,
+    explain: `ขั้นถอนพิษยาเป็นขั้นที่ร่างกายเผชิญอาการอยากและอาการทางกายจากการหยุดยา ต้องใช้ความพยายามและความตั้งใจอย่างมากของตนเอง`
+  },
+  {
+    id: 11,
+    domain: `ระบบบำบัดผู้ป่วยใน 4 ขั้น`,
+    prompt: `ในขั้นถอนพิษยา แพทย์อาจพิจารณาให้ยา "เมทาโดน (Methadone)" แก่ผู้ป่วยบางราย หลักการทางการแพทย์ของการใช้ยานี้คือข้อใด?`,
+    options: [
+      `ใช้สารเสพติดที่มีโทษน้อยกว่าทดแทนภายใต้การควบคุมเพื่อลดความต้องการสารเสพติดเดิม`,
+      `ใช้เพื่อกระตุ้นให้ผู้ป่วยมีสมาธิในการอบรมธรรมะและฝึกอาชีพ`,
+      `ใช้แทนกระบวนการให้คำปรึกษาครอบครัวเพื่อลดระยะเวลาการรักษา`,
+      `ใช้เพื่อตรวจคัดกรองหาสารพิษตกค้างในปัสสาวะก่อนจำหน่ายกลับบ้าน`
+    ],
+    correct: 0,
+    explain: `เมทาโดนใช้เป็นยาทดแทนที่มีโทษน้อยกว่าเพื่อถอนพิษยาและลดความต้องการสารเสพติดเดิมภายใต้การควบคุมของแพทย์`
+  },
+  {
+    id: 12,
+    domain: `ระบบบำบัดผู้ป่วยใน 4 ขั้น`,
+    prompt: `หากผู้ป่วยผ่าน "ขั้นถอนพิษยา" จนอาการทางกายทุเลาแล้ว แต่ปฏิเสธไม่เข้า "ขั้นฟื้นฟูสมรรถภาพ" ผลกระทบที่น่ากังวลที่สุดคือข้อใด?`,
+    options: [
+      `จิตใจและพฤติกรรมยังไม่เข้มแข็งและไม่เปลี่ยนแปลง ทำให้มีโอกาสกลับไปเสพซ้ำสูงมาก`,
+      `ร่างกายจะไม่สามารถขับปัสสาวะและของเสียออกจากระบบโลหิตได้`,
+      `แพทย์จะไม่สามารถขอข้อมูลประวัติสุขภาพจากขั้นเตรียมการได้อีก`,
+      `ผู้ป่วยจะติดเชื้อแทรกซ้อนจากการใช้เครื่องกระตุ้นไฟฟ้ากำลังต่ำทันที`
+    ],
+    correct: 0,
+    explain: `ขั้นฟื้นฟูสมรรถภาพเป็นระยะสำคัญที่สุดในการปรับสภาพจิตใจ บุคลิกภาพ และพฤติกรรม เพื่อให้เลิกเสพอย่างแท้จริง`
+  },
+  {
+    id: 13,
+    domain: `ระบบบำบัดผู้ป่วยใน 4 ขั้น`,
+    prompt: `โรงพยาบาลจัดกิจกรรมฝึกอาชีพ การอบรมธรรมะ นันทนาการ และการให้คำปรึกษาแก่ผู้ป่วยหลังผ่านขั้นถอนพิษยา กิจกรรมเหล่านี้สะท้อนเป้าหมายสำคัญของขั้นฟื้นฟูสมรรถภาพอย่างไร?`,
+    options: [
+      `เสริมสร้างกำลังใจ ปรับสภาพกาย-ใจ และปรับเปลี่ยนพฤติกรรมให้กลับคืนสู่สังคมได้`,
+      `ยืดระยะเวลาการอยู่ในโรงพยาบาลให้นานขึ้นเพื่อลดภาระครอบครัว`,
+      `ใช้ทดแทนการตรวจร่างกายและเอกซเรย์ในขั้นตอนเตรียมการ`,
+      `เน้นการลงโทษเพื่อให้ผู้ป่วยเกิดความกลัวและไม่กล้าออกจากหอผู้ป่วย`
+    ],
+    correct: 0,
+    explain: `ขั้นฟื้นฟูสมรรถภาพ (Rehabilitation) มุ่งเสริมกำลังใจ ปรับกายและใจให้เข้มแข็ง และปรับเปลี่ยนบุคลิกภาพผ่านกิจกรรมฝึกอาชีพ ธรรมะ นันทนาการ และคำปรึกษา`
+  },
+  {
+    id: 14,
+    domain: `ระบบบำบัดผู้ป่วยใน 4 ขั้น`,
+    prompt: `นายเจมส์ผ่านการบำบัดครบ 3 ขั้นและกลับบ้านแล้ว ต่อมาเจ้าหน้าที่ได้โทรศัพท์ติดตาม นัดพบ ทำแบบสอบถาม และเยี่ยมบ้าน การดำเนินการในขั้นที่ 4 (After care) นี้ช่วยนายเจมส์อย่างไร?`,
+    options: [
+      `ให้คำปรึกษา ให้กำลังใจ และเฝ้าระวังตรวจปัสสาวะเพื่อป้องกันการกลับไปเสพซ้ำ`,
+      `เป็นขั้นตอนเตรียมลงทะเบียนเพื่อรับการถอนพิษยาแบบหักดิบซ้ำ`,
+      `เป็นการประเมินผลเพื่อส่งต่อเข้าสู่ระยะจูงใจของชุมชนบำบัดใหม่`,
+      `เป็นการควบคุมบังคับให้ผู้ป่วยเปลี่ยนที่อยู่อาศัยห่างจากครอบครัวเดิม`
+    ],
+    correct: 0,
+    explain: `ขั้นติดตามผลหลังการบำบัด (Follow up / After care) ดูแลให้กำลังใจ ให้คำปรึกษา เยี่ยมบ้าน โทรศัพท์ นัดพบ และตรวจปัสสาวะเพื่อไม่ให้เสพซ้ำ`
+  },
+  {
+    id: 15,
+    domain: `ระบบบำบัดผู้ป่วยใน 4 ขั้น`,
+    prompt: `หลังหยุดเสพยาบ้าได้ไม่นาน นายต้าคิดว่าตนเองหายดีแล้วจึงหยุดไปพบแพทย์ตามนัด และซื้อยาแก้เครียดมารับประทานเอง พฤติกรรมของนายต้าไม่ถูกต้องตามหลักข้อสอบสมรรถนะอย่างไร?`,
+    options: [
+      `ผู้ติดสารเสพติดต้องพบแพทย์ที่ศูนย์บำบัดตามนัดสม่ำเสมอและตั้งใจจริง ไม่ควรซื้อยากินเองหรือขาดนัด`,
+      `นายต้าควรลดปริมาณการเสพลงทีละน้อยทุกวันแทนการหยุดพบแพทย์`,
+      `นายต้าควรซื้อเครื่องกระตุ้นไฟฟ้ามาใช้เองที่บ้านควบคู่กับยาแก้เครียด`,
+      `นายต้าควรเข้าเฉพาะกิจกรรมนันทนาการโดยไม่ต้องรับการประเมินจากแพทย์`
+    ],
+    correct: 0,
+    explain: `การบำบัดรักษาที่ถูกต้องต้องไปพบแพทย์ที่ศูนย์บำบัดตามนัดอย่างสม่ำเสมอและมีความตั้งใจจริงที่จะเลิกอย่างเด็ดขาด`
+  },
+  {
+    id: 16,
+    domain: `ระบบบำบัดผู้ป่วยใน 4 ขั้น`,
+    prompt: `ผู้ป่วย A และผู้ป่วย B เข้าขั้นถอนพิษยาพร้อมกัน แต่ผู้ป่วย A อาการสงบและฟื้นตัวเร็วกว่าผู้ป่วย B มาก ปัจจัยใดอธิบายความแตกต่างนี้ได้ถูกต้องที่สุด?`,
+    options: [
+      `สภาพร่างกายและความหนักเบาในการติดสารเสพติดของแต่ละบุคคลแตกต่างกัน`,
+      `ผู้ป่วย B ไม่ได้เข้าร่วมกิจกรรมอบรมธรรมะก่อนเข้าขั้นถอนพิษยา`,
+      `ผู้ป่วย A ได้รับประทานอาหารร่วมกับครอบครัวทุกวันในหอผู้ป่วยใน`,
+      `ผู้ป่วย B เลือกรับการตรวจเลือดแทนการเอกซเรย์ในขั้นเตรียมการ`
+    ],
+    correct: 0,
+    explain: `ความเร็วหรือช้าของการถอนพิษยาขึ้นอยู่กับสภาพร่างกายและความหนักเบาในการติดสารเสพติดของผู้ป่วยแต่ละราย`
+  },
+
+  // หมวด 3: รูปแบบการบำบัดทางกาย ทางจิตใจ ชุมชนบำบัด และศาสนา
+  {
+    id: 17,
+    domain: `รูปแบบบำบัดและชุมชนบำบัด`,
+    prompt: `เหตุใดการบำบัดรักษาผู้ติดสารเสพติดจึงต้องดำเนินการทั้งการบำบัดทางร่างกายและทางจิตใจควบคู่กันไป?`,
+    options: [
+      `เพราะสารเสพติดส่งผลกระทบทั้งต่อร่างกายและจิตใจของผู้เสพ จึงต้องฟื้นฟูควบคู่กันทั้งสองด้าน`,
+      `เพราะกระทรวงสาธารณสุขกำหนดให้ผู้ป่วยนอกบำบัดทางใจ ส่วนผู้ป่วยในบำบัดทางกายเท่านั้น`,
+      `เพราะการบำบัดทางจิตใจเพียงอย่างเดียวสามารถทดแทนยารักษาโรคแทรกซ้อนได้ทั้งหมด`,
+      `เพราะการใช้ยาสมุนไพรจะออกฤทธิ์ได้ก็ต่อเมื่อผู้ป่วยเข้ากลุ่มฝึกอาชีพแล้วเท่านั้น`
+    ],
+    correct: 0,
+    explain: `สารเสพติดทำลายทั้งสภาพร่างกายและจิตใจ จึงจำเป็นต้องบำบัดรักษาทั้งสองทางควบคู่กันเพื่อให้หายขาด`
+  },
+  {
+    id: 18,
+    domain: `รูปแบบบำบัดและชุมชนบำบัด`,
+    prompt: `ศูนย์บำบัดแห่งหนึ่งนำใบไม้ ราก เปลือก และแก่นของพืชสมุนไพรมาปรุงเป็นยาร่วมกับการใช้เครื่องกระตุ้นไฟฟ้ากำลังต่ำ วิธีการนี้จัดเป็นการบำบัดรูปแบบใด?`,
+    options: [
+      `การบำบัดรักษาทางร่างกาย แบบแผนโบราณและการรักษาด้วยคลื่นแม่เหล็กไฟฟ้า`,
+      `การบำบัดรักษาทางจิตใจ แบบจิตบำบัดและชุมชนบำบัด`,
+      `การบำบัดตามระบบผู้ป่วยนอกแบบกลุ่มสนับสนุนทางสังคม`,
+      `การบำบัดด้วยหลักศาสนาเพื่อปลูกฝังจริยธรรม`
+    ],
+    correct: 0,
+    explain: `การใช้สมุนไพรจากส่วนต่าง ๆ ของพืชคือแบบแผนโบราณ และเครื่องกระตุ้นไฟฟ้าคือการรักษาด้วยคลื่นแม่เหล็กไฟฟ้า ซึ่งล้วนเป็นการบำบัดทางกาย`
+  },
+  {
+    id: 19,
+    domain: `รูปแบบบำบัดและชุมชนบำบัด`,
+    prompt: `ด.ช.วิน รู้สึกโดดเดี่ยวและคิดว่าไม่มีใครเข้าใจปัญหาของตน ผู้บำบัดจึงจัดให้เข้ากลุ่มที่มีสมาชิกซึ่งตั้งใจเลิกยารวมตัวกันในบรรยากาศอบอุ่นเป็นกันเอง วิธีนี้ช่วย ด.ช.วิน อย่างไร?`,
+    options: [
+      `เป็นการให้คำปรึกษาแบบกลุ่ม ทำให้รู้สึกสบายใจและพร้อมร่วมมือปรับปรุงพัฒนาตนเอง`,
+      `เป็นการให้คำปรึกษาครอบครัว เพื่อเชิญผู้ปกครองมาชี้แจงกฎระเบียบแทนผู้ป่วย`,
+      `เป็นการรักษาให้คงสภาพการติดสารเสพติดด้วยยาเมทาโดนระยะยาว`,
+      `เป็นการลงโทษเชิงจิตวิทยาเพื่อให้ผู้ป่วยเกิดความละอาย`
+    ],
+    correct: 0,
+    explain: `การให้คำปรึกษาแบบกลุ่มอาศัยความสัมพันธ์ที่ดีและบรรยากาศอบอุ่นในกลุ่ม เพื่อช่วยให้สมาชิกสบายใจและร่วมมือพัฒนาตนเอง`
+  },
+  {
+    id: 20,
+    domain: `รูปแบบบำบัดและชุมชนบำบัด`,
+    prompt: `พ่อของนายกิ๊ฟมักใช้อารมณ์ดุด่า ส่วนแม่มักแอบให้เงินใช้โดยไม่ถาม เมื่อผู้ให้คำปรึกษาเชิญทุกคนมาคุยใน "การให้คำปรึกษาครอบครัว" เป้าหมายสำคัญที่สุดคืออะไร?`,
+    options: [
+      `ให้ทุกคนในครอบครัวร่วมกันวิเคราะห์สาเหตุและแนวทางแก้ไข เพื่อช่วยเหลือผู้ป่วยไปในทิศทางเดียวกัน`,
+      `ให้ผู้ให้คำปรึกษาตัดสินว่าพ่อหรือแม่เป็นฝ่ายผิดและต้องรับผิดชอบ`,
+      `แนะนำให้ผู้ป่วยแยกไปอาศัยอยู่นอกบ้านทันทีเพื่อลดความขัดแย้ง`,
+      `เปลี่ยนวิธีรักษาจากจิตบำบัดไปเป็นวิธีหักดิบโดยไม่แจ้งผู้ป่วย`
+    ],
+    correct: 0,
+    explain: `การให้คำปรึกษาครอบครัวมุ่งให้สมาชิกครอบครัวร่วมมือกันวิเคราะห์สาเหตุและแก้ปัญหา เพื่อให้การช่วยเหลือเป็นไปในทิศทางเดียวกัน`
+  },
+  {
+    id: 21,
+    domain: `รูปแบบบำบัดและชุมชนบำบัด`,
+    prompt: `ในชุมชนบำบัดแห่งหนึ่ง นายเอกที่เพิ่งเข้ามาใหม่เห็นรุ่นพี่ที่เคยติดยาอย่างหนักเลิกได้สำเร็จและคอยช่วยเหลือผู้อื่น ทำให้นายเอกมีกำลังใจสู้ต่อ สิ่งนี้สะท้อนหลักสำคัญข้อใดของชุมชนบำบัด?`,
+    options: [
+      `หลักการเลียนแบบพฤติกรรมที่ดี โดยมีผู้ที่เลิกยาได้เป็นแรงบันดาลใจในการแก้ไขตนเอง`,
+      `หลักการรักษาให้คงสภาพการติดสารเสพติดภายใต้การควบคุมของแพทย์`,
+      `หลักการถอนพิษยาด้วยคลื่นแม่เหล็กไฟฟ้าในระยะเตรียมการ`,
+      `หลักการบำบัดแบบผู้ป่วยนอก 4 เดือนโดยไม่ต้องเปลี่ยนสิ่งแวดล้อม`
+    ],
+    correct: 0,
+    explain: `ชุมชนบำบัดเป็นครอบครัวจำลองขนาดใหญ่ที่ใช้หลักการเลียนแบบพฤติกรรมที่ดี เมื่อเห็นผู้อื่นเลิกได้ก็เกิดแรงบันดาลใจ`
+  },
+  {
+    id: 22,
+    domain: `รูปแบบบำบัดและชุมชนบำบัด`,
+    prompt: `ใน "ระยะบำบัดรักษา" ของชุมชนบำบัด (1 ถึง 1 ปีครึ่ง) มีกฎระเบียบเคร่งครัด หากสมาชิกมีพฤติกรรมไม่พึงประสงค์จะถูกลงโทษ ความมุ่งหมายที่แท้จริงของการลงโทษคือข้อใด?`,
+    options: [
+      `เพื่อให้สมาชิกได้เรียนรู้ความผิดและหาทางแก้ไขให้ถูกต้องเหมาะสม`,
+      `เพื่อให้สมาชิกเกิดความเจ็บช้ำทางร่างกายและเข็ดหลาบจนหวาดกลัว`,
+      `เพื่อคัดชื่อสมาชิกออกจากศูนย์บำบัดและส่งกลับไปใช้ชีวิตตามลำพังทันที`,
+      `เพื่อลดจำนวนสมาชิกในครอบครัวจำลองให้เหลือเฉพาะผู้ที่เรียนเก่ง`
+    ],
+    correct: 0,
+    explain: `การลงโทษในระยะบำบัดรักษาของชุมชนบำบัดมุ่งให้สมาชิกเรียนรู้ความผิดและแก้ไขให้ถูกต้อง มากกว่าจะลงโทษให้เจ็บช้ำทางกายและใจ`
+  },
+  {
+    id: 23,
+    domain: `รูปแบบบำบัดและชุมชนบำบัด`,
+    prompt: `นายธันวาอยู่ในชุมชนบำบัดมา 1 ปีครึ่งแล้ว ปัจจุบันได้รับอนุญาตให้ออกไปทำงานนอกศูนย์แล้วกลับมาพักในศูนย์ ต่อมาจึงไปพักนอกศูนย์แต่ต้องเข้ากลุ่มสัปดาห์ละ 1–2 ครั้ง ช่วงนี้คือระยะใด?`,
+    options: [
+      `ระยะกลับสู่สังคม (ใช้เวลาประมาณ 3–5 ปี) เพื่อทดลองใช้ชีวิตจริงในสังคมโดยไม่พึ่งสารเสพติด`,
+      `ระยะจูงใจ (ไม่เกิน 30 วัน) เพื่อปฐมนิเทศกฎระเบียบการเป็นสมาชิกใหม่`,
+      `ขั้นตอนเตรียม (Pre-admission) เพื่อตรวจสุขภาพก่อนรับเข้าเป็นสมาชิก`,
+      `กลุ่มฝึกทักษะระยะเริ่มต้น (Early Recovery) ของระบบผู้ป่วยนอก`
+    ],
+    correct: 0,
+    explain: `ระยะกลับสู่สังคม (3–5 ปี) เปิดโอกาสให้ทดลองทำงานและใช้ชีวิตนอกศูนย์ทีละขั้น โดยยังกลับมาเข้ากลุ่มสัปดาห์ละ 1–2 ครั้งจนดำรงชีวิตได้โดยไม่ใช้ยา`
+  },
+  {
+    id: 24,
+    domain: `รูปแบบบำบัดและชุมชนบำบัด`,
+    prompt: `ข้อใดเปรียบเทียบแนวทางศูนย์บำบัดทางศาสนาคริสต์และศาสนาอิสลามในประเทศไทยได้ถูกต้องตามข้อมูล?`,
+    options: [
+      `ศาสนาคริสต์ไม่ใช้ยาทดแทน แต่มุ่งเน้นอธิษฐานและพระคัมภีร์ ส่วนศาสนาอิสลามใช้ยาทดแทนร่วมกับการละหมาด 5 เวลาและอัลกุรอาน`,
+      `ทั้งสองศาสนาห้ามใช้ยาทดแทนทุกชนิดและเน้นการปรุงยาสมุนไพรพื้นบ้านเหมือนกัน`,
+      `ศาสนาอิสลามงดการบำบัดทางร่างกายและใช้เฉพาะการบรรยายธรรมเท่านั้น`,
+      `ศาสนาคริสต์เน้นการใช้ยาเมทาโดนระยะยาวควบคู่กับการรักษาด้วยคลื่นแม่เหล็กไฟฟ้า`
+    ],
+    correct: 0,
+    explain: `ศูนย์คริสตจักรไม่ใช้ยาทดแทนแต่มุ่งอธิษฐาน อ่านพระคัมภีร์ และนมัสการ ส่วนศูนย์ศาสนาอิสลามใช้หลักศาสนาร่วมกับยาทดแทน การละหมาดวันละ 5 เวลา และศึกษาอัลกุรอาน`
+  },
+
+  // หมวด 4: ปัจจัยช่วยเหลือฟื้นฟูหลังการบำบัด และทักษะชีวิต
+  {
+    id: 25,
+    domain: `ปัจจัยฟื้นฟูหลังบำบัด`,
+    prompt: `นายบิ๊กผ่านการบำบัดและกลับมาเรียนต่อ วันหนึ่งกลุ่มเพื่อนเก่ายื่นบุหรี่ไฟฟ้าผสมสารเสพติดให้พร้อมพูดท้าทาย นายบิ๊กควรใช้ทักษะใดจึงจะเหมาะสมที่สุด?`,
+    options: [
+      `ใช้ทักษะการปฏิเสธอย่างหนักแน่นด้วยจิตใจที่เข้มแข็ง แล้วหลีกเลี่ยงออกจากกลุ่มเสี่ยงทันที`,
+      `รับมาถือไว้ก่อนเพื่อไม่ให้เสียน้ำใจเพื่อน แล้วค่อยแอบนำไปทิ้งภายหลัง`,
+      `ลองสูบเพียงครั้งเดียวเพื่อพิสูจน์ว่าตนเองมีความเข้มแข็งไม่ติดซ้ำแน่นอน`,
+      `โต้เถียงและใช้กำลังทำร้ายเพื่อนเพื่อให้ทุกคนเกรงกลัวและไม่กล้าชวนอีก`
+    ],
+    correct: 0,
+    explain: `หลังการบำบัดต้องฝึกทักษะเผชิญปัญหา การปฏิเสธการใช้สารเสพติดอย่างชัดเจน และดำเนินชีวิตด้วยจิตใจที่เข้มแข็ง`
+  },
+  {
+    id: 26,
+    domain: `ปัจจัยฟื้นฟูหลังบำบัด`,
+    prompt: `หลังน้องสาวของณัฐผ่านการบำบัดกลับมาอยู่บ้าน ครอบครัวจัดเวลาทุกเย็นรับประทานอาหารพร้อมหน้า ทำงานบ้านร่วมกัน และไปทำธุระด้วยกัน สิ่งนี้ส่งผลต่อการฟื้นฟูอย่างไร?`,
+    options: [
+      `ช่วยสร้างบรรยากาศที่อบอุ่น ครอบครัวมีความสุข ลดโอกาสหวนกลับไปพึ่งพาสารเสพติด`,
+      `ทำให้น้องสาวไม่ต้องไปตรวจปัสสาวะติดตามผลที่โรงพยาบาลอีกต่อไป`,
+      `เป็นการบังคับควบคุมกฎระเบียบแบบเคร่งครัดเหมือนระยะบำบัดรักษาในชุมชนบำบัด`,
+      `ช่วยทดแทนการสื่อสารกับคนในสังคมภายนอกได้อย่างสมบูรณ์`
+    ],
+    correct: 0,
+    explain: `การทำกิจกรรมร่วมกับครอบครัวตามเวลา เช่น รับประทานอาหาร ทำงานร่วมกัน ไปธุระด้วยกัน ช่วยสร้างบรรยากาศอบอุ่นและครอบครัวมีความสุข`
+  },
+  {
+    id: 27,
+    domain: `ปัจจัยฟื้นฟูหลังบำบัด`,
+    prompt: `ในวันหยุดสุดสัปดาห์ พี่ชายชวนอาร์มที่เพิ่งเลิกสารเสพติดไปดูภาพยนตร์ ฟังเพลง และท่องเที่ยวธรรมชาติกับครอบครัว กิจกรรมเหล่านี้มีบทบาทสำคัญต่อการฟื้นฟูอย่างไร?`,
+    options: [
+      `เป็นกิจกรรมนันทนาการที่ช่วยให้เกิดความสบายใจ ผ่อนคลาย และใช้เวลาว่างให้เป็นประโยชน์`,
+      `เป็นขั้นตอนหนึ่งของการถอนพิษยาเพื่อกระตุ้นการขับสารพิษทางเหงื่อ`,
+      `เป็นการฝึกอาชีพเพื่อเตรียมความพร้อมในระยะกลับสู่สังคมของชุมชนบำบัด`,
+      `ใช้แทนการรับประทานยาตามแพทย์สั่งเมื่อเกิดอาการเครียด`
+    ],
+    correct: 0,
+    explain: `การดูภาพยนตร์ ฟังเพลง ร้องเพลง ไปเที่ยวร่วมกับเพื่อนหรือครอบครัว เป็นกิจกรรมนันทนาการที่ช่วยให้สบายใจและฟื้นฟูผู้เข้ารับการบำบัด`
+  },
+  {
+    id: 28,
+    domain: `ปัจจัยฟื้นฟูหลังบำบัด`,
+    prompt: `เมื่อนายกันต์กลับจากสถานบำบัดแล้วเกิดความกดดันในการปรับตัวกับเพื่อนใหม่ เขาเลือกเล่าความกังวลใจให้แม่ฟังและปรึกษาครูแนะแนว แสดงว่าเขากำลังใช้ปัจจัยช่วยเหลือข้อใด?`,
+    options: [
+      `ทักษะการสื่อสารกับคนในครอบครัวและในสังคม และการเผชิญปัญหาอย่างถูกต้อง`,
+      `การรักษาให้คงสภาพการติดสารเสพติดด้วยยาทดแทนระยะยาว`,
+      `การใช้ยาสมุนไพรแผนโบราณเพื่อระงับความวิตกกังวลด้วยตนเอง`,
+      `การปลีกตัวออกจากสังคมเพื่อหลีกเลี่ยงความเครียดทั้งหมด`
+    ],
+    correct: 0,
+    explain: `ผู้ผ่านการบำบัดต้องฝึกทักษะการสื่อสารกับคนทั้งในครอบครัวและสังคม รวมถึงการเผชิญและแก้ไขปัญหาในชีวิตประจำวันอย่างถูกต้อง`
+  },
+  {
+    id: 29,
+    domain: `ปัจจัยฟื้นฟูหลังบำบัด`,
+    prompt: `หากมีบุคคลที่นักเรียน ม.2 รู้จักมาขอความช่วยเหลือเรื่องการบำบัดฟื้นฟูผู้ติดสารเสพติด แนวทางการปฏิบัติตนของนักเรียนข้อใดเหมาะสมและเป็นประโยชน์ที่สุด?`,
+    options: [
+      `ศึกษาข้อมูลวิธีการช่วยเหลือที่ถูกต้อง ให้กำลังใจ และแนะนำแหล่งบำบัดรักษาที่เหมาะสม`,
+      `นำข้อมูลส่วนตัวไปโพสต์ถามในโซเชียลมีเดียเพื่อให้คนจำนวนมากช่วยกันกดดัน`,
+      `แนะนำให้ซื้อยาสมุนไพรหรือยาแก้ปวดมารับประทานเองที่บ้านก่อน`,
+      `หลีกเลี่ยงไม่พูดคุยด้วยเพื่อป้องกันไม่ให้ตนเองถูกเข้าใจผิดว่าเกี่ยวข้องกับยาเสพติด`
+    ],
+    correct: 0,
+    explain: `นักเรียนมีส่วนช่วยฟื้นฟูได้โดยศึกษาข้อมูลวิธีการช่วยเหลือและแนะนำแหล่งบำบัดรักษาที่เหมาะสมให้ผู้ป่วยไปรักษาอย่างถูกวิธี`
+  },
+  {
+    id: 30,
+    domain: `ปัจจัยฟื้นฟูหลังบำบัด`,
+    prompt: `เหตุใดสังคมและโรงเรียนจึงควรเปิดโอกาสและสนับสนุนผู้ที่ผ่านการบำบัดรักษาแล้วให้กลับมาใช้ชีวิตร่วมกับผู้อื่นโดยไม่ตีตรา?`,
+    options: [
+      `เพื่อให้ผู้ติดสารเสพติดกลับมามีสุขภาพปกติ ดำรงชีวิตอย่างมีคุณค่า และทำให้สังคมปลอดภัย`,
+      `เพื่อให้ผู้ผ่านการบำบัดสามารถซื้อยาทดแทนเมทาโดนได้เองตามร้านขายยาทั่วไป`,
+      `เพื่อลดภาระงานของกระทรวงสาธารณสุขในการติดตามดูแลผู้ป่วยนอก`,
+      `เพราะกฎหมายบังคับให้ทุกสถานศึกษาต้องเปิดเป็นศูนย์ชุมชนบำบัดขนาดใหญ่`
+    ],
+    correct: 0,
+    explain: `สาระสำคัญของหน่วยการเรียนรู้ระบุชัดว่าควรสนับสนุนและจัดปัจจัยหลังบำบัดเพื่อไม่ให้กลับไปเสพซ้ำ ให้ผู้ป่วยกลับมามีสุขภาพปกติและสังคมปลอดภัย`
+  },
+  {
+    id: 31,
+    domain: `ปัจจัยฟื้นฟูหลังบำบัด`,
+    prompt: `เมื่อผู้ที่ผ่านการบำบัดเกิดความเครียดหนักจากการทำงานและเกิดความคิดอยากเสพยาชั่ววูบ วิธีรับมือที่สอดคล้องกับหลักฟื้นฟูมากที่สุดคือข้อใด?`,
+    options: [
+      `ใช้ทักษะจัดการอารมณ์ ทำกิจกรรมนันทนาการ และรีบสื่อสารขอคำปรึกษาจากครอบครัวหรือผู้เชี่ยวชาญ`,
+      `ขังตัวเองไว้ในห้องมืดและงดการติดต่อกับครอบครัวจนกว่าความอยากจะหายไป`,
+      `กลับไปนั่งสังสรรค์กับกลุ่มเพื่อนเก่าที่เคยเสพด้วยกันเพื่อระบายความเครียด`,
+      `ลาออกจากงานทันทีแล้วเปลี่ยนไปพึ่งพาวิธีหักดิบด้วยตนเองที่บ้าน`
+    ],
+    correct: 0,
+    explain: `การจัดการอารมณ์อย่างถูกวิธี การทำกิจกรรมนันทนาการ และการสื่อสารกับครอบครัว/ผู้ให้คำปรึกษา ช่วยป้องกันการกลับไปเสพซ้ำได้จริง`
+  },
+  {
+    id: 32,
+    domain: `ปัจจัยฟื้นฟูหลังบำบัด`,
+    prompt: `จากการสรุปความรู้เรื่องการช่วยเหลือฟื้นฟูผู้ติดสารเสพติด ความสำเร็จที่ยั่งยืนที่สุดต้องอาศัยความร่วมมือจาก 3 ฝ่ายใด?`,
+    options: [
+      `ตัวผู้ป่วยเอง ครอบครัวของผู้ป่วย และสังคมรอบข้าง`,
+      `แพทย์เฉพาะทาง พนักงานสอบสวน และร้านขายยาในชุมชน`,
+      `เพื่อนที่เคยเสพร่วมกัน คลินิกเอกชน และสื่อสังคมออนไลน์`,
+      `เจ้าหน้าที่ตรวจปัสสาวะ โรงเรียน และผู้ผลิตสมุนไพรพื้นบ้าน`
+    ],
+    correct: 0,
+    explain: `การบำบัดและฟื้นฟูผู้ติดสารเสพติดจะได้ผลยั่งยืนต้องได้รับความร่วมมือจากทั้งตัวผู้ป่วยเอง ครอบครัวของผู้ป่วย และสังคมรอบข้าง`
+  },
+
+  // หมวด 5: แหล่งช่วยเหลือบำบัดรักษาและการหลีกเลี่ยงพฤติกรรมเสี่ยง
+  {
+    id: 33,
+    domain: `แหล่งช่วยเหลือและพฤติกรรมเสี่ยง`,
+    prompt: `ครอบครัวหนึ่งต้องการพาบุตรหลานที่ติดสารเสพติดเข้ารับการบำบัดในสถานบำบัดเฉพาะทางหลักของรัฐระดับชาติที่มีความเชี่ยวชาญครบวงจร ควรติดต่อหน่วยงานใดเป็นลำดับแรก?`,
+    options: [
+      `สถาบันบำบัดรักษาและฟื้นฟูผู้ติดยาเสพติดแห่งชาติบรมราชชนนี (สบยช.) หรือสถานพยาบาลของกระทรวงสาธารณสุข`,
+      `ร้านจำหน่ายสมุนไพรพื้นบ้านที่เปิดให้บริการโดยไม่มีใบอนุญาตสถานพยาบาล`,
+      `ชมรมกีฬาเยาวชนประจำชุมชนที่ไม่มีทีมแพทย์และนักจิตวิทยา`,
+      `ศูนย์เกิดใหม่ (หญิง) จ.ฉะเชิงเทรา สำหรับผู้ป่วยชายอายุ 45 ปี`
+    ],
+    correct: 0,
+    explain: `สบยช. และสถานพยาบาลสังกัดสำนักงานปลัดกระทรวงสาธารณสุขเป็นแหล่งช่วยเหลือ บำบัดรักษา และฟื้นฟูหลักของภาครัฐ`
+  },
+  {
+    id: 34,
+    domain: `แหล่งช่วยเหลือและพฤติกรรมเสี่ยง`,
+    prompt: `นายสมชาย อายุ 28 ปี ติดสารเสพติดและมีความตั้งใจจริงที่จะเลิกเสพ ต้องการเข้าศูนย์บำบัดที่รับเฉพาะเพศชายในจังหวัดราชบุรี แหล่งใดตรงตามคุณสมบัติของนายสมชาย?`,
+    options: [
+      `ศูนย์เกิดใหม่ (ชาย) อำเภอจอมบึง จังหวัดราชบุรี (รับเพศชาย อายุไม่เกิน 40 ปี)`,
+      `ศูนย์เกิดใหม่ (หญิง) อำเภอบางคล้า จังหวัดฉะเชิงเทรา`,
+      `ศูนย์ฟื้นฟูไลท์เฮ้าส์ กรุงเทพมหานคร (เปิดรับเฉพาะเด็กอายุต่ำกว่า 12 ปี)`,
+      `ระบบผู้ป่วยนอกของโรงพยาบาลเอกชนที่ห้ามผู้ใหญ่เข้ารับการบำบัด`
+    ],
+    correct: 0,
+    explain: `ศูนย์เกิดใหม่ (ชาย) จ.ราชบุรี ให้บริการผู้ติดสารเสพติดเพศชาย อายุไม่เกิน 40 ปีที่ตั้งใจจริงในการเลิกเสพ`
+  },
+  {
+    id: 35,
+    domain: `แหล่งช่วยเหลือและพฤติกรรมเสี่ยง`,
+    prompt: `น.ส.พลอย อายุ 19 ปี สมัครใจเข้าฟื้นฟูที่ "ศูนย์เกิดใหม่ (หญิง) อ.บางคล้า จ.ฉะเชิงเทรา" แต่เจ้าหน้าที่แจ้งว่าต้องผ่านเงื่อนไขหนึ่งก่อนเข้ารับบริการ เงื่อนไขนั้นคืออะไร?`,
+    options: [
+      `ต้องผ่านขั้นตอนการถอนพิษยาเรียบร้อยแล้ว และสมัครใจเข้ารับการบำบัดรักษา`,
+      `ต้องผ่านการทำงานในระยะกลับสู่สังคมครบ 3 ปีก่อนจึงจะเข้าได้`,
+      `ต้องมีอายุครบ 36–45 ปีและได้รับการส่งตัวจากคลินิกแผนโบราณ`,
+      `ต้องไม่เคยตรวจสุขภาพหรือตรวจปัสสาวะจากโรงพยาบาลอื่นมาก่อน`
+    ],
+    correct: 0,
+    explain: `ศูนย์เกิดใหม่ (หญิง) จ.ฉะเชิงเทรา ให้บริการเพศหญิง อายุ 14–35 ปี ที่ผ่านการถอนพิษยาแล้วและสมัครใจเข้ารับการบำบัด`
+  },
+  {
+    id: 36,
+    domain: `แหล่งช่วยเหลือและพฤติกรรมเสี่ยง`,
+    prompt: `ผู้ปกครองในกรุงเทพมหานครต้องการเลือกสถานบำบัดเอกชนที่ถูกต้องตามกฎหมาย มีใบอนุญาตจากกระทรวงสาธารณสุข และดูแลบำบัดเป็นรายบุคคล ควรพิจารณาแหล่งใดตามบทเรียน?`,
+    options: [
+      `ศูนย์ฟื้นฟูไลท์เฮ้าส์ (Lighthouse) หรือ ภูตะวัน เรสท์โฮม กรุงเทพมหานคร`,
+      `ศูนย์เกิดใหม่ (ชาย) จ.ราชบุรี เพียงแห่งเดียวในประเทศไทย`,
+      `การจ้างพี่เลี้ยงส่วนตัวที่บ้านโดยไม่ต้องมีแพทย์หรือใบอนุญาตสถานพยาบาล`,
+      `การเข้าร่วมกลุ่มพูดคุยออนไลน์ที่ไม่มีผู้เชี่ยวชาญด้านการเลิกยา`
+    ],
+    correct: 0,
+    explain: `ศูนย์ฟื้นฟูไลท์เฮ้าส์ (แบบอเมริกัน รักษารายบุคคล) และภูตะวัน เรสท์โฮม (ได้รับใบอนุญาตจากกระทรวงสาธารณสุข) เป็นสถานบำบัดเอกชนที่ได้มาตรฐาน`
+  },
+  {
+    id: 37,
+    domain: `แหล่งช่วยเหลือและพฤติกรรมเสี่ยง`,
+    prompt: `นักเรียน ม.2 จัดกิจกรรมรณรงค์ต้านภัยสารเสพติดในโรงเรียนและชุมชนตามแนวทางทักษะศตวรรษที่ 21 เป้าหมายสำคัญที่สุดของกิจกรรมนี้คืออะไร?`,
+    options: [
+      `ให้ความรู้เรื่องการป้องกัน การบำบัดรักษาและฟื้นฟู และช่วยให้ผู้ผ่านการบำบัดกลับมาอยู่ในสังคมอย่างมีความสุข`,
+      `เพื่อจับผิดและเปิดเผยรายชื่อนักเรียนที่เคยมีพฤติกรรมเสี่ยงหน้าเสาธง`,
+      `เพื่อจำหน่ายผลิตภัณฑ์สมุนไพรถอนพิษยาให้คนในชุมชนนำไปใช้เอง`,
+      `เพื่อลดความสำคัญของสถานพยาบาลของรัฐและให้ชุมชนรักษาเองทั้งหมด`
+    ],
+    correct: 0,
+    explain: `กิจกรรมรณรงค์มุ่งให้ความรู้เรื่องการป้องกัน การบำบัดฟื้นฟูที่ถูกต้อง และช่วยให้ผู้ติดสารเสพติดกลับมาใช้ชีวิตในสังคมได้อย่างมีความสุข`
+  },
+  {
+    id: 38,
+    domain: `แหล่งช่วยเหลือและพฤติกรรมเสี่ยง`,
+    prompt: `ด.ญ.มิ้นท์ ถูกเพื่อนที่รู้จักผ่านเกมออนไลน์ชวนให้ออกไปพบตอนค่ำในซอยเปลี่ยว โดยอ้างว่า "แค่มานั่งคุยกันแป๊บเดียว" การตัดสินใจใดสะท้อนการหลีกเลี่ยงพฤติกรรมเสี่ยง (หน่วยที่ 6) ได้ดีที่สุด?`,
+    options: [
+      `ปฏิเสธทันที ไม่นัดพบคนแปลกหน้าในเวลาค่ำหรือที่ลับตาคน และแจ้งผู้ปกครองหรือครูให้ทราบ`,
+      `ยอมไปพบคนเดียวแต่ตั้งใจว่าจะนั่งคุยไม่เกิน 10 นาทีแล้วรีบกลับ`,
+      `ชวนเพื่อนสนิทอีก 1 คนไปรอหน้าปากซอยแล้วเดินเข้าไปพบคนเดียว`,
+      `ขอให้เพื่อนออนไลน์ส่งรหัสผ่านบัญชีก่อนจึงจะยอมออกไปพบตามนัด`
+    ],
+    correct: 0,
+    explain: `การรู้จักประเมินสถานการณ์เสี่ยง ปฏิเสธการนัดพบในสถานที่และเวลาไม่ปลอดภัย พร้อมแจ้งผู้ใหญ่ เป็นหัวใจของการหลีกเลี่ยงพฤติกรรมเสี่ยง`
+  },
+  {
+    id: 39,
+    domain: `แหล่งช่วยเหลือและพฤติกรรมเสี่ยง`,
+    prompt: `จากข่าวสถานการณ์ปัจจุบันที่วัยรุ่นบางกลุ่มนิยมต้มน้ำกระท่อมผสมยาแก้ไอและเข้าใจว่า "เลิกง่าย ไม่อันตราย" นักเรียนควรวิเคราะห์และเตือนเพื่อนอย่างไร?`,
+    options: [
+      `การผสมสารเสพติดและยายังเป็นอันตรายต่อกายและใจ หากเสพติดควรเข้ารับคำปรึกษาและการบำบัดจากสถานพยาบาลที่ถูกต้อง`,
+      `สามารถดื่มได้ตามปกติหากไม่ดื่มเกินวันละ 2 แก้วและไม่ดื่มในเวลาเรียน`,
+      `หากติดแล้วสามารถใช้เครื่องกระตุ้นไฟฟ้าที่สั่งซื้อออนไลน์มารักษาเองได้`,
+      `ไม่ถือเป็นปัญหาสุขภาพเพราะไม่ใช่ยาบ้าหรือสารกระตุ้นประสาท`
+    ],
+    correct: 0,
+    explain: `การใช้สารเสพติดหรือผสมยาผิดวัตถุประสงค์ส่งผลเสียต่อสุขภาพกาย-ใจ ควรหลีกเลี่ยงและหากติดควรเข้ารับการบำบัดที่สถานพยาบาลที่ได้รับอนุญาต`
+  },
+  {
+    id: 40,
+    domain: `แหล่งช่วยเหลือและพฤติกรรมเสี่ยง`,
+    prompt: `ชุมชนแห่งหนึ่งพบว่าผู้ที่เคยไปถอนพิษยาที่โรงพยาบาลมักกลับไปเสพซ้ำภายใน 3 เดือน ข้อสันนิษฐานเชิงวิเคราะห์ข้อใดอธิบายสาเหตุสำคัญของปัญหานี้ได้ตรงที่สุด?`,
+    options: [
+      `ขาดขั้นตอนฟื้นฟูสมรรถภาพ การติดตามผลต่อเนื่อง และขาดปัจจัยสนับสนุนจากครอบครัวและชุมชนหลังการบำบัด`,
+      `โรงพยาบาลไม่ได้ตรวจชั่งน้ำหนักและเอกซเรย์ปอดในวันแรกที่เข้าบำบัด`,
+      `ชุมชนไม่มีร้านจำหน่ายยาสมุนไพรพื้นบ้านไว้สำหรับต้มดื่มเอง`,
+      `ผู้ป่วยไม่ได้รับการลงโทษทางร่างกายอย่างหนักในช่วงที่เข้าขั้นเตรียมการ`
+    ],
+    correct: 0,
+    explain: `การถอนพิษยาเพียงอย่างเดียวไม่เพียงพอ หากขาดขั้นฟื้นฟูสมรรถภาพ การติดตามผล และปัจจัยสนับสนุนจากครอบครัวและสังคม ผู้ป่วยมีโอกาสกลับไปเสพซ้ำสูง`
+  }
+];
+
+// =========================================================================
+// 2. STATE MANAGEMENT (Persisted via window.notebookAppApi)
+// =========================================================================
+let appState = {
+  teacherPassword: `M2HEALTH`,
+  gasWebAppUrl: ``,
+  isLocked: false,
+  lastResult: null,
+  records: []
+};
+
+let quizSession = {
+  classroom: ``,
+  studentNo: 0,
+  studentName: ``,
+  questions: [],
+  currentIndex: 0,
+  selectedOptionIndex: null,
+  answers: [],
+  startedAtMs: 0,
+  timerSecondsLeft: TIME_PER_QUESTION,
+  timerHandle: null
+};
+
+let teacherAuthenticated = false;
+let currentReviewFilter = `all`;
+let memoryFallbackState = null;
+
+function elById(id) {
+  return document.getElementById(id);
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, `&amp;`)
+    .replace(/</g, `&lt;`)
+    .replace(/>/g, `&gt;`)
+    .replace(/"/g, `&quot;`)
+    .replace(/'/g, `&#39;`);
+}
+
+async function persistAppState() {
+  const cleanPayload = {
+    teacherPassword: appState.teacherPassword || `M2HEALTH`,
+    gasWebAppUrl: appState.gasWebAppUrl || ``,
+    isLocked: Boolean(appState.isLocked),
+    lastResult: appState.lastResult || null,
+    records: Array.isArray(appState.records) ? appState.records.slice(-150) : []
+  };
+  memoryFallbackState = cleanPayload;
+  if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+    try {
+      await window.notebookAppApi.setAppState(cleanPayload);
+    } catch (e) {
+      // Fail safely in preview environments
+    }
+  }
+}
+
+async function loadSavedState() {
+  if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+    try {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved && typeof saved === `object`) {
+        appState = {
+          teacherPassword: saved.teacherPassword || `M2HEALTH`,
+          gasWebAppUrl: saved.gasWebAppUrl || ``,
+          isLocked: Boolean(saved.isLocked),
+          lastResult: saved.lastResult || null,
+          records: Array.isArray(saved.records) ? saved.records : []
+        };
+        return;
+      }
+    } catch (e) {
+      // Fallback to memory state
+    }
+  }
+  if (memoryFallbackState) {
+    appState = memoryFallbackState;
+  }
+}
+
+// =========================================================================
+// 3. INITIALIZATION & UI SETUP
+// =========================================================================
+function renderClassroomPills() {
+  const grid = elById(`room-grid`);
+  if (!grid) return;
+  grid.innerHTML = CLASSROOMS.map(function (room) {
+    const isSel = quizSession.classroom === room;
+    return `<button type="button" class="room-pill" aria-pressed="${isSel}" onclick="selectClassroom('${room}')">${room}</button>`;
+  }).join(``);
+
+  const filterSel = elById(`teacher-room-filter`);
+  if (filterSel) {
+    const current = filterSel.value || `ALL`;
+    filterSel.innerHTML = `<option value="ALL">ทุกห้องเรียน (ม.2/1 – ม.2/12)</option>` +
+      CLASSROOMS.map(function (r) {
+        return `<option value="${r}">${r}</option>`;
+      }).join(``);
+    filterSel.value = current;
+  }
+}
+
+function selectClassroom(room) {
+  quizSession.classroom = room;
+  renderClassroomPills();
+  const err = elById(`reg-error`);
+  if (err) err.classList.add(`is-hidden`);
+}
+
+function updateSyncChip() {
+  const chip = elById(`sync-status-chip`);
+  if (!chip) return;
+  if (appState.gasWebAppUrl && appState.gasWebAppUrl.trim().length > 0) {
+    chip.className = `chip-positive`;
+    chip.textContent = `เชื่อมต่อ Google Sheets แล้ว`;
+  } else {
+    chip.className = `chip-info`;
+    chip.textContent = `พร้อมส่งคะแนน (รอครูตั้งค่า Web App URL)`;
+  }
+}
+
+function renderLockBanner() {
+  const banner = elById(`locked-banner`);
+  const regGrid = elById(`registration-grid`);
+  const summary = elById(`locked-summary-text`);
+  if (!banner || !regGrid) return;
+
+  if (appState.isLocked && appState.lastResult) {
+    banner.classList.remove(`is-hidden`);
+    regGrid.classList.add(`is-hidden`);
+    if (summary) {
+      const r = appState.lastResult;
+      summary.textContent = `${r.classroom} เลขที่ ${r.studentNo} ${r.studentName} — ได้คะแนน ${r.score}/${r.totalQuestions} (${r.percent}%)`;
+    }
+  } else {
+    banner.classList.add(`is-hidden`);
+    regGrid.classList.remove(`is-hidden`);
+  }
+}
+
+function showInlineMsg(elId, text, typeClass) {
+  const el = elById(elId);
+  if (!el) return;
+  el.textContent = text;
+  el.className = `inline-msg ${typeClass}`;
+}
+
+function hideInlineMsg(elId) {
+  const el = elById(elId);
+  if (!el) return;
+  el.classList.add(`is-hidden`);
+}
+
+// =========================================================================
+// 4. FISHER-YATES SHUFFLE & QUIZ FLOW
+// =========================================================================
+function shuffleArray(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy;
+}
+
+function buildRandomizedQuiz() {
+  const shuffledQs = shuffleArray(QUESTION_BANK);
+  return shuffledQs.map(function (q) {
+    const indexedOpts = q.options.map(function (text, idx) {
+      return { text: text, isCorrect: idx === q.correct };
+    });
+    const shuffledOpts = shuffleArray(indexedOpts);
+    const newCorrectIdx = shuffledOpts.findIndex(function (o) { return o.isCorrect; });
+    return {
+      id: q.id,
+      domain: q.domain,
+      prompt: q.prompt,
+      options: shuffledOpts.map(function (o) { return o.text; }),
+      correct: newCorrectIdx,
+      explain: q.explain
+    };
+  });
+}
+
+function startQuiz() {
+  if (appState.isLocked) {
+    renderLockBanner();
+    return;
+  }
+
+  const noInput = elById(`input-student-no`);
+  const nameInput = elById(`input-student-name`);
+  if (!noInput || !nameInput) return;
+
+  noInput.classList.remove(`is-invalid`);
+  nameInput.classList.remove(`is-invalid`);
+  hideInlineMsg(`reg-error`);
+
+  const studentNo = parseInt(noInput.value, 10);
+  const studentName = nameInput.value.trim();
+
+  if (!quizSession.classroom) {
+    showInlineMsg(`reg-error`, `กรุณาเลือกห้องเรียน (ม.2/1 – ม.2/12) ก่อนเริ่มทำแบบทดสอบ`, `is-error`);
+    return;
+  }
+  if (!Number.isInteger(studentNo) || studentNo < 1 || studentNo > 60) {
+    noInput.classList.add(`is-invalid`);
+    showInlineMsg(`reg-error`, `กรุณากรอกเลขที่ให้ถูกต้อง (ตัวเลข 1–60)`, `is-error`);
+    noInput.focus();
+    return;
+  }
+  if (studentName.length < 3) {
+    nameInput.classList.add(`is-invalid`);
+    showInlineMsg(`reg-error`, `กรุณากรอกชื่อ-นามสกุลให้ครบถ้วน (อย่างน้อย 3 ตัวอักษร)`, `is-error`);
+    nameInput.focus();
+    return;
+  }
+
+  // Check if same room + studentNo already recorded in this session/device
+  const duplicate = appState.records.find(function (rec) {
+    return rec.classroom === quizSession.classroom && Number(rec.studentNo) === studentNo;
+  });
+  if (duplicate) {
+    showInlineMsg(
+      `reg-error`,
+      `${quizSession.classroom} เลขที่ ${studentNo} (${duplicate.studentName}) ส่งคำตอบไปแล้ว 1 ครั้ง หากต้องการทำซ้ำกรุณาติดต่อครูผู้สอนเพื่อปลดล็อก`,
+      `is-error`
+    );
+    return;
+  }
+
+  quizSession.studentNo = studentNo;
+  quizSession.studentName = studentName;
+  quizSession.questions = buildRandomizedQuiz();
+  quizSession.currentIndex = 0;
+  quizSession.selectedOptionIndex = null;
+  quizSession.answers = [];
+  quizSession.startedAtMs = Date.now();
+
+  switchScreen(`quiz`);
+  renderQuestion();
+}
+
+function switchScreen(mode) {
+  const setupEl = elById(`screen-setup`);
+  const quizEl = elById(`screen-quiz`);
+  const resEl = elById(`screen-results`);
+  const heroEl = elById(`hero-header`);
+  if (!setupEl || !quizEl || !resEl) return;
+
+  setupEl.classList.add(`is-hidden`);
+  quizEl.classList.add(`is-hidden`);
+  resEl.classList.add(`is-hidden`);
+
+  if (mode === `setup`) {
+    setupEl.classList.remove(`is-hidden`);
+    if (heroEl) heroEl.classList.remove(`is-hidden`);
+  } else if (mode === `quiz`) {
+    quizEl.classList.remove(`is-hidden`);
+    if (heroEl) heroEl.classList.add(`is-hidden`);
+  } else if (mode === `results`) {
+    resEl.classList.remove(`is-hidden`);
+    if (heroEl) heroEl.classList.remove(`is-hidden`);
+  }
+}
+
+function renderQuestion() {
+  stopQuestionTimer();
+  const q = quizSession.questions[quizSession.currentIndex];
+  if (!q) return;
+
+  quizSession.selectedOptionIndex = null;
+  quizSession.timerSecondsLeft = TIME_PER_QUESTION;
+
+  const badge = elById(`quiz-student-badge`);
+  const counter = elById(`quiz-counter-text`);
+  const catChip = elById(`quiz-category-chip`);
+  const progFill = elById(`quiz-progress-fill`);
+  const qText = elById(`question-text`);
+  const optBox = elById(`options-container`);
+  const nextBtn = elById(`btn-next-question`);
+  const hint = elById(`quiz-selection-hint`);
+
+  if (badge) {
+    badge.textContent = `${quizSession.classroom} · เลขที่ ${quizSession.studentNo} · ${quizSession.studentName}`;
+  }
+  if (counter) {
+    counter.textContent = `ข้อที่ ${quizSession.currentIndex + 1} จาก ${quizSession.questions.length}`;
+  }
+  if (catChip) {
+    catChip.textContent = q.domain;
+  }
+  if (progFill) {
+    const pct = ((quizSession.currentIndex + 1) / quizSession.questions.length) * 100;
+    progFill.style.width = `${pct}%`;
+  }
+  if (qText) {
+    qText.textContent = q.prompt;
+  }
+  if (nextBtn) {
+    nextBtn.disabled = true;
+    nextBtn.textContent = quizSession.currentIndex === quizSession.questions.length - 1
+      ? `ส่งคำตอบข้อสุดท้ายและสรุปคะแนน`
+      : `ส่งคำตอบและไปข้อถัดไป`;
+  }
+  if (hint) {
+    hint.textContent = `เลือก 1 คำตอบที่ถูกต้องที่สุดก่อนหมดเวลา`;
+  }
+
+  if (optBox) {
+    optBox.innerHTML = q.options.map(function (optText, idx) {
+      return `
+        <button type="button" class="option-btn" role="radio" aria-checked="false" data-opt="${idx}" onclick="selectOption(${idx})">
+          <span class="option-prefix">${OPTION_PREFIXES[idx]}</span>
+          <span>${escapeHtml(optText)}</span>
+        </button>
+      `;
+    }).join(``);
+  }
+
+  updateTimerVisual();
+  quizSession.timerHandle = setInterval(tickQuestionTimer, 1000);
+}
+
+function selectOption(optIdx) {
+  quizSession.selectedOptionIndex = optIdx;
+  const optBox = elById(`options-container`);
+  if (optBox) {
+    const buttons = optBox.querySelectorAll(`.option-btn`);
+    buttons.forEach(function (btn, idx) {
+      const selected = idx === optIdx;
+      btn.classList.toggle(`is-selected`, selected);
+      btn.setAttribute(`aria-checked`, selected ? `true` : `false`);
+    });
+  }
+  const nextBtn = elById(`btn-next-question`);
+  if (nextBtn) nextBtn.disabled = false;
+  const hint = elById(`quiz-selection-hint`);
+  if (hint) hint.textContent = `เลือกตัวเลือก ${OPTION_PREFIXES[optIdx]} แล้ว — กดปุ่มเพื่อไปต่อ`;
+}
+
+function tickQuestionTimer() {
+  quizSession.timerSecondsLeft -= 1;
+  if (quizSession.timerSecondsLeft <= 0) {
+    quizSession.timerSecondsLeft = 0;
+    updateTimerVisual();
+    recordAndAdvance(true);
+    return;
+  }
+  updateTimerVisual();
+}
+
+function stopQuestionTimer() {
+  if (quizSession.timerHandle !== null) {
+    clearInterval(quizSession.timerHandle);
+    quizSession.timerHandle = null;
+  }
+}
+
+function updateTimerVisual() {
+  const secEl = elById(`timer-seconds`);
+  const arcEl = elById(`timer-arc`);
+  const widgetEl = elById(`timer-widget`);
+  const secs = quizSession.timerSecondsLeft;
+
+  if (secEl) secEl.textContent = String(secs);
+  if (arcEl) {
+    const offset = TIMER_CIRCUMFERENCE * (1 - secs / TIME_PER_QUESTION);
+    arcEl.style.strokeDashoffset = offset.toFixed(2);
+  }
+  if (widgetEl) {
+    widgetEl.classList.toggle(`is-warn`, secs <= 10 && secs > 5);
+    widgetEl.classList.toggle(`is-danger`, secs <= 5);
+  }
+}
+
+function submitCurrentQuestion() {
+  if (quizSession.selectedOptionIndex === null) return;
+  recordAndAdvance(false);
+}
+
+function recordAndAdvance(timedOut) {
+  stopQuestionTimer();
+  const q = quizSession.questions[quizSession.currentIndex];
+  if (!q) return;
+
+  const chosen = timedOut ? null : quizSession.selectedOptionIndex;
+  const isCorrect = !timedOut && chosen === q.correct;
+
+  quizSession.answers.push({
+    questionId: q.id,
+    domain: q.domain,
+    prompt: q.prompt,
+    options: q.options,
+    correctIndex: q.correct,
+    selectedIndex: chosen,
+    isCorrect: isCorrect,
+    timedOut: timedOut,
+    explain: q.explain
+  });
+
+  quizSession.currentIndex += 1;
+  if (quizSession.currentIndex < quizSession.questions.length) {
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+// =========================================================================
+// 5. RESULTS CALCULATION & GOOGLE APPS SCRIPT POST
+// =========================================================================
+async function finishQuiz() {
+  stopQuestionTimer();
+  const totalQ = quizSession.questions.length;
+  const durationSeconds = Math.max(1, Math.round((Date.now() - quizSession.startedAtMs) / 1000));
+
+  let score = 0;
+  let timedOutCount = 0;
+  quizSession.answers.forEach(function (a) {
+    if (a.isCorrect) score += 1;
+    if (a.timedOut) timedOutCount += 1;
+  });
+  const percent = Number(((score / totalQ) * 100).toFixed(1));
+
+  const resultObj = {
+    classroom: quizSession.classroom,
+    studentNo: quizSession.studentNo,
+    studentName: quizSession.studentName,
+    score: score,
+    totalQuestions: totalQ,
+    percent: percent,
+    durationSeconds: durationSeconds,
+    timedOutCount: timedOutCount,
+    submittedAt: new Date().toISOString(),
+    syncStatus: `pending`,
+    answers: quizSession.answers
+  };
+
+  appState.isLocked = true;
+  appState.lastResult = resultObj;
+
+  // Store compact record (without duplicating full 40 explanations per row to stay light)
+  const compactRecord = {
+    classroom: resultObj.classroom,
+    studentNo: resultObj.studentNo,
+    studentName: resultObj.studentName,
+    score: resultObj.score,
+    totalQuestions: resultObj.totalQuestions,
+    percent: resultObj.percent,
+    durationSeconds: resultObj.durationSeconds,
+    timedOutCount: resultObj.timedOutCount,
+    submittedAt: resultObj.submittedAt,
+    syncStatus: `pending`
+  };
+  const existingIdx = appState.records.findIndex(function (r) {
+    return r.classroom === compactRecord.classroom && Number(r.studentNo) === Number(compactRecord.studentNo);
+  });
+  if (existingIdx >= 0) {
+    appState.records[existingIdx] = compactRecord;
+  } else {
+    appState.records.push(compactRecord);
+  }
+
+  await persistAppState();
+  renderLockBanner();
+  renderResultsView(resultObj);
+  switchScreen(`results`);
+
+  // Attempt POST to Google Apps Script Web App URL
+  await postResultToGoogleSheets(resultObj, compactRecord);
+}
+
+function getGradeLabel(percent) {
+  if (percent >= 80) return { label: `ระดับดีเยี่ยม (เกรด 4)`, cls: `chip-positive` };
+  if (percent >= 70) return { label: `ระดับดี (เกรด 3)`, cls: `chip-info` };
+  if (percent >= 60) return { label: `ระดับปานกลาง (เกรด 2)`, cls: `chip-info` };
+  if (percent >= 50) return { label: `ระดับพอใช้ (เกรด 1)`, cls: `chip-info` };
+  return { label: `ควรทบทวนเพิ่มเติม`, cls: `chip-error` };
+}
+
+function formatDurationThai(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins} นาที ${secs} วินาที`;
+}
+
+function renderResultsView(res) {
+  if (!res) return;
+  const scoreVal = elById(`res-score-val`);
+  const gradeChip = elById(`res-grade-chip`);
+  const percentVal = elById(`res-percent-val`);
+  const timeCaption = elById(`res-time-caption`);
+  const correctVal = elById(`res-correct-val`);
+  const breakdownCap = elById(`res-breakdown-caption`);
+  const studentSum = elById(`res-student-summary`);
+
+  const wrongCount = res.totalQuestions - res.score - res.timedOutCount;
+  const grade = getGradeLabel(res.percent);
+
+  if (scoreVal) scoreVal.textContent = `${res.score} / ${res.totalQuestions}`;
+  if (gradeChip) {
+    gradeChip.className = grade.cls;
+    gradeChip.textContent = grade.label;
+  }
+  if (percentVal) percentVal.textContent = `${res.percent}%`;
+  if (timeCaption) timeCaption.textContent = `ใช้เวลา ${formatDurationThai(res.durationSeconds)}`;
+  if (correctVal) correctVal.textContent = `${res.score} ถูก`;
+  if (breakdownCap) breakdownCap.textContent = `ตอบผิด ${wrongCount} ข้อ · หมดเวลา ${res.timedOutCount} ข้อ`;
+  if (studentSum) {
+    studentSum.textContent = `ผู้สอบ: ${res.classroom} · เลขที่ ${res.studentNo} · ${res.studentName}`;
+  }
+
+  renderDomainBreakdown(res.answers || []);
+  renderReviewItems(res.answers || []);
+  updatePostStatusDisplay(res.syncStatus);
+  renderTeacherTable();
+}
+
+function renderDomainBreakdown(answers) {
+  const container = elById(`domain-breakdown-list`);
+  if (!container) return;
+
+  const map = {};
+  answers.forEach(function (a) {
+    if (!map[a.domain]) {
+      map[a.domain] = { correct: 0, total: 0 };
+    }
+    map[a.domain].total += 1;
+    if (a.isCorrect) map[a.domain].correct += 1;
+  });
+
+  const domains = Object.keys(map);
+  container.innerHTML = domains.map(function (dom) {
+    const d = map[dom];
+    const pct = Math.round((d.correct / d.total) * 100);
+    return `
+      <div class="domain-row">
+        <div class="domain-head">
+          <span>${escapeHtml(dom)}</span>
+          <span style="font-variant-numeric: tabular-nums;">${d.correct}/${d.total} ข้อ (${pct}%)</span>
+        </div>
+        <div class="domain-bar-track">
+          <div class="domain-bar-fill" style="width: ${pct}%;"></div>
+        </div>
+      </div>
+    `;
+  }).join(``);
+}
+
+function setReviewFilter(filter, btnEl) {
+  currentReviewFilter = filter;
+  const parent = btnEl ? btnEl.parentElement : null;
+  if (parent) {
+    parent.querySelectorAll(`.seg-btn`).forEach(function (b) {
+      b.classList.remove(`is-active`);
+    });
+  }
+  if (btnEl) btnEl.classList.add(`is-active`);
+  if (appState.lastResult && appState.lastResult.answers) {
+    renderReviewItems(appState.lastResult.answers);
+  }
+}
+
+function renderReviewItems(answers) {
+  const listEl = elById(`review-list`);
+  if (!listEl) return;
+
+  const filtered = answers
+    .map(function (a, i) { return { item: a, num: i + 1 }; })
+    .filter(function (entry) {
+      if (currentReviewFilter === `wrong`) return !entry.item.isCorrect;
+      if (currentReviewFilter === `correct`) return entry.item.isCorrect;
+      return true;
+    });
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div class="muted" style="padding: var(--space-md) 0;">ไม่มีรายการในหมวดตัวกรองนี้</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(function (entry) {
+    const a = entry.item;
+    let statusBadge = `<span class="chip-positive">ตอบถูก</span>`;
+    if (a.timedOut) {
+      statusBadge = `<span class="chip-error">หมดเวลา (0 คะแนน)</span>`;
+    } else if (!a.isCorrect) {
+      statusBadge = `<span class="chip-error">ตอบผิด</span>`;
+    }
+
+    const userAnsText = a.timedOut
+      ? `ไม่ได้เลือกคำตอบภายใน 30 วินาที`
+      : `${OPTION_PREFIXES[a.selectedIndex]}. ${escapeHtml(a.options[a.selectedIndex])}`;
+    const correctAnsText = `${OPTION_PREFIXES[a.correctIndex]}. ${escapeHtml(a.options[a.correctIndex])}`;
+
+    return `
+      <article class="review-item">
+        <div class="review-item-head">
+          <span class="chip-info">ข้อ ${entry.num} · ${escapeHtml(a.domain)}</span>
+          ${statusBadge}
+        </div>
+        <p class="review-q-title">${escapeHtml(a.prompt)}</p>
+        <div class="review-answers">
+          <div><strong>คำตอบของคุณ:</strong> ${userAnsText}</div>
+          <div><strong>คำตอบที่ถูกต้อง:</strong> ${correctAnsText}</div>
+        </div>
+        <div class="review-explain"><strong>คำอธิบายวิเคราะห์:</strong> ${escapeHtml(a.explain)}</div>
+      </article>
+    `;
+  }).join(``);
+}
+
+function updatePostStatusDisplay(status) {
+  if (status === `sent`) {
+    showInlineMsg(
+      `res-post-status`,
+      `ส่งผลคะแนนแบบ POST เข้า Google Apps Script Web App URL เรียบร้อยแล้ว`,
+      `is-success`
+    );
+  } else if (status === `no_url`) {
+    showInlineMsg(
+      `res-post-status`,
+      `บันทึกคะแนนในระบบแล้ว (ครูยังไม่ได้ตั้งค่า Google Apps Script Web App URL ในแผงครูผู้สอน)`,
+      `is-warning`
+    );
+  } else if (status === `error`) {
+    showInlineMsg(
+      `res-post-status`,
+      `ไม่สามารถส่งข้อมูลออกสู่ภายนอกได้ในขณะนี้ (บันทึกคะแนนไว้ในระบบแล้ว สามารถกดส่งซ้ำหรือส่งออก CSV ได้)`,
+      `is-warning`
+    );
+  } else {
+    showInlineMsg(`res-post-status`, `กำลังส่งผลคะแนนไปยัง Google Sheets...`, `is-info`);
+  }
+}
+
+async function postResultToGoogleSheets(resultObj, compactRecord) {
+  const url = (appState.gasWebAppUrl || ``).trim();
+  if (!url) {
+    resultObj.syncStatus = `no_url`;
+    if (compactRecord) compactRecord.syncStatus = `no_url`;
+    updatePostStatusDisplay(`no_url`);
+    await persistAppState();
+    renderTeacherTable();
+    return;
+  }
+
+  updatePostStatusDisplay(`pending`);
+  const payload = {
+    action: `submitScore`,
+    classroom: resultObj.classroom,
+    studentNo: Number(resultObj.studentNo),
+    studentName: resultObj.studentName,
+    score: Number(resultObj.score),
+    totalQuestions: Number(resultObj.totalQuestions),
+    percent: Number(resultObj.percent),
+    durationSeconds: Number(resultObj.durationSeconds),
+    timedOutCount: Number(resultObj.timedOutCount),
+    submittedAt: resultObj.submittedAt
+  };
+
+  try {
+    await fetch(url, {
+      method: `POST`,
+      mode: `no-cors`,
+      headers: { 'Content-Type': `text/plain;charset=utf-8` },
+      body: JSON.stringify(payload)
+    });
+    resultObj.syncStatus = `sent`;
+    if (compactRecord) compactRecord.syncStatus = `sent`;
+    updatePostStatusDisplay(`sent`);
+  } catch (err) {
+    resultObj.syncStatus = `error`;
+    if (compactRecord) compactRecord.syncStatus = `error`;
+    updatePostStatusDisplay(`error`);
+  }
+
+  await persistAppState();
+  renderTeacherTable();
+}
+
+async function retryPostLastResult() {
+  if (!appState.lastResult) return;
+  const compact = appState.records.find(function (r) {
+    return r.classroom === appState.lastResult.classroom &&
+      Number(r.studentNo) === Number(appState.lastResult.studentNo);
+  });
+  await postResultToGoogleSheets(appState.lastResult, compact);
+}
+
+function openSavedResultView() {
+  if (!appState.lastResult) return;
+  renderResultsView(appState.lastResult);
+  switchScreen(`results`);
+}
+
+// =========================================================================
+// 6. TEACHER UNLOCK & ADMIN PANEL
+// =========================================================================
+async function unlockRetake(inputId, msgId) {
+  const input = elById(inputId);
+  if (!input) return;
+  const entered = input.value.trim();
+
+  if (!entered) {
+    showInlineMsg(msgId, `กรุณากรอกรหัสผ่านของครูผู้สอน`, `is-error`);
+    return;
+  }
+  if (entered !== appState.teacherPassword) {
+    showInlineMsg(msgId, `รหัสผ่านไม่ถูกต้อง ไม่สามารถปลดล็อกทำซ้ำได้`, `is-error`);
+    return;
+  }
+
+  // Unlock current attempt and remove last student's duplicate block so they can retake
+  if (appState.lastResult) {
+    const prevRoom = appState.lastResult.classroom;
+    const prevNo = Number(appState.lastResult.studentNo);
+    appState.records = appState.records.filter(function (r) {
+      return !(r.classroom === prevRoom && Number(r.studentNo) === prevNo);
+    });
+  }
+  appState.isLocked = false;
+  input.value = ``;
+  hideInlineMsg(msgId);
+  await persistAppState();
+
+  renderLockBanner();
+  renderTeacherTable();
+  switchScreen(`setup`);
+  showInlineMsg(`reg-error`, `ปลดล็อกสิทธิ์การทำซ้ำเรียบร้อยแล้ว สามารถกรอกข้อมูลและเริ่มทำใหม่ได้`, `is-success`);
+}
+
+function toggleTeacherDrawer() {
+  const drawer = elById(`teacher-drawer`);
+  if (!drawer) return;
+  const isHidden = drawer.classList.contains(`is-hidden`);
+  drawer.classList.toggle(`is-hidden`, !isHidden);
+  if (isHidden) {
+    drawer.scrollIntoView({ behavior: `smooth`, block: `start` });
+  }
+}
+
+function authenticateTeacher() {
+  const input = elById(`teacher-gate-pass`);
+  if (!input) return;
+  const val = input.value.trim();
+  if (val !== appState.teacherPassword) {
+    showInlineMsg(`teacher-gate-msg`, `รหัสผ่านครูไม่ถูกต้อง`, `is-error`);
+    return;
+  }
+  teacherAuthenticated = true;
+  input.value = ``;
+  hideInlineMsg(`teacher-gate-msg`);
+  const gate = elById(`teacher-auth-gate`);
+  const body = elById(`teacher-unlocked-body`);
+  if (gate) gate.classList.add(`is-hidden`);
+  if (body) body.classList.remove(`is-hidden`);
+
+  const urlInput = elById(`input-gas-url`);
+  if (urlInput) urlInput.value = appState.gasWebAppUrl || ``;
+  const codeBox = elById(`gas-code-block`);
+  if (codeBox) codeBox.textContent = GAS_SCRIPT_TEMPLATE;
+
+  renderTeacherTable();
+}
+
+function switchTeacherTab(tabName, btnEl) {
+  const tabs = [`scores`, `config`, `gas`];
+  tabs.forEach(function (t) {
+    const el = elById(`tab-${t}`);
+    if (el) el.classList.toggle(`is-hidden`, t !== tabName);
+  });
+  const parent = btnEl ? btnEl.parentElement : null;
+  if (parent) {
+    parent.querySelectorAll(`button`).forEach(function (b) {
+      b.className = `btn btn-secondary btn-sm`;
+    });
+  }
+  if (btnEl) btnEl.className = `btn btn-primary btn-sm`;
+}
+
+function getSortedRecords(roomFilter) {
+  const filtered = appState.records.filter(function (r) {
+    return !roomFilter || roomFilter === `ALL` || r.classroom === roomFilter;
+  });
+  return filtered.slice().sort(function (a, b) {
+    const idxA = CLASSROOMS.indexOf(a.classroom);
+    const idxB = CLASSROOMS.indexOf(b.classroom);
+    if (idxA !== idxB) return idxA - idxB;
+    return Number(a.studentNo) - Number(b.studentNo);
+  });
+}
+
+function renderTeacherTable() {
+  const tbody = elById(`teacher-scores-tbody`);
+  const filterSel = elById(`teacher-room-filter`);
+  if (!tbody) return;
+
+  const roomFilter = filterSel ? filterSel.value : `ALL`;
+  const sorted = getSortedRecords(roomFilter);
+
+  if (sorted.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" class="muted" style="text-align: center; padding: var(--space-lg);">ยังไม่มีข้อมูลคะแนนนักเรียนในห้องที่เลือก</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = sorted.map(function (r) {
+    let syncBadge = `<span class="chip-info">บันทึกในเครื่อง</span>`;
+    if (r.syncStatus === `sent`) {
+      syncBadge = `<span class="chip-positive">ส่ง Sheets แล้ว</span>`;
+    } else if (r.syncStatus === `error`) {
+      syncBadge = `<span class="chip-error">ส่งไม่สำเร็จ</span>`;
+    }
+    return `
+      <tr>
+        <td>${escapeHtml(r.classroom)}</td>
+        <td class="num">${Number(r.studentNo)}</td>
+        <td>${escapeHtml(r.studentName)}</td>
+        <td class="num">${r.score}/${r.totalQuestions}</td>
+        <td class="num">${r.percent}%</td>
+        <td class="num">${r.durationSeconds} วิ</td>
+        <td>${syncBadge}</td>
+      </tr>
+    `;
+  }).join(``);
+}
+
+async function saveTeacherConfig() {
+  if (!teacherAuthenticated) return;
+  const urlInput = elById(`input-gas-url`);
+  const passInput = elById(`input-new-teacher-pass`);
+  if (!urlInput || !passInput) return;
+
+  const newUrl = urlInput.value.trim();
+  const newPass = passInput.value.trim();
+
+  if (newUrl && !/^https:\/\/[a-zA-Z0-9.-]+/.test(newUrl)) {
+    showInlineMsg(`teacher-config-msg`, `กรุณากรอก Web App URL ให้ถูกต้อง (ต้องขึ้นต้นด้วยโปรโตคอลเว็บที่ปลอดภัย)`, `is-error`);
+    return;
+  }
+
+  appState.gasWebAppUrl = newUrl;
+  if (newPass.length >= 4) {
+    appState.teacherPassword = newPass;
+    passInput.value = ``;
+  } else if (newPass.length > 0) {
+    showInlineMsg(`teacher-config-msg`, `รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษร`, `is-error`);
+    return;
+  }
+
+  await persistAppState();
+  updateSyncChip();
+  showInlineMsg(`teacher-config-msg`, `บันทึกการตั้งค่าเรียบร้อยแล้ว`, `is-success`);
+}
+
+async function testGasConnection() {
+  if (!teacherAuthenticated) return;
+  const urlInput = elById(`input-gas-url`);
+  const url = urlInput ? urlInput.value.trim() : ``;
+  if (!url) {
+    showInlineMsg(`teacher-config-msg`, `กรุณาวาง Google Apps Script Web App URL ก่อนทดสอบ`, `is-error`);
+    return;
+  }
+  showInlineMsg(`teacher-config-msg`, `กำลังทดสอบส่งข้อมูลแบบ POST...`, `is-info`);
+  try {
+    await fetch(url, {
+      method: `POST`,
+      mode: `no-cors`,
+      headers: { 'Content-Type': `text/plain;charset=utf-8` },
+      body: JSON.stringify({
+        action: `submitScore`,
+        classroom: `ม.2/1`,
+        studentNo: 99,
+        studentName: `ทดสอบระบบ (ลบได้)`,
+        score: 40,
+        totalQuestions: 40,
+        percent: 100,
+        durationSeconds: 120,
+        submittedAt: new Date().toISOString()
+      })
+    });
+    showInlineMsg(`teacher-config-msg`, `ส่งคำขอ POST ทดสอบสำเร็จ กรุณาตรวจสอบแท็บ "ม.2/1" ใน Google Sheets`, `is-success`);
+  } catch (e) {
+    showInlineMsg(`teacher-config-msg`, `ไม่สามารถเชื่อมต่อปลายทางได้ในสภาพแวดล้อมปัจจุบัน (สามารถใช้งานผ่านโฮสต์จริงภายนอกได้)`, `is-warning`);
+  }
+}
+
+async function unlockCurrentDeviceFromTeacher() {
+  if (!teacherAuthenticated) return;
+  if (appState.lastResult) {
+    const prevRoom = appState.lastResult.classroom;
+    const prevNo = Number(appState.lastResult.studentNo);
+    appState.records = appState.records.filter(function (r) {
+      return !(r.classroom === prevRoom && Number(r.studentNo) === prevNo);
+    });
+  }
+  appState.isLocked = false;
+  await persistAppState();
+  renderLockBanner();
+  renderTeacherTable();
+  switchScreen(`setup`);
+  showInlineMsg(`teacher-table-msg`, `ปลดล็อกสิทธิ์เครื่องนี้เรียบร้อยแล้ว`, `is-success`);
+}
+
+function exportScoresCsv() {
+  if (!teacherAuthenticated) return;
+  const filterSel = elById(`teacher-room-filter`);
+  const roomFilter = filterSel ? filterSel.value : `ALL`;
+  const rows = getSortedRecords(roomFilter);
+
+  if (rows.length === 0) {
+    showInlineMsg(`teacher-table-msg`, `ยังไม่มีข้อมูลคะแนนสำหรับส่งออก`, `is-warning`);
+    return;
+  }
+
+  const header = [`ห้องเรียน`, `เลขที่`, `ชื่อ-นามสกุล`, `คะแนน`, `คะแนนเต็ม`, `ร้อยละ`, `เวลาที่ใช้(วินาที)`, `เวลาที่ส่ง`];
+  const lines = [header.join(`,`)];
+  rows.forEach(function (r) {
+    const safeName = `"${String(r.studentName).replace(/"/g, `""`)}"`;
+    lines.push([
+      r.classroom,
+      r.studentNo,
+      safeName,
+      r.score,
+      r.totalQuestions,
+      r.percent,
+      r.durationSeconds,
+      r.submittedAt
+    ].join(`,`));
+  });
+
+  const csvContent = `\uFEFF` + lines.join(`\n`);
+  const fileSuffix = roomFilter === `ALL` ? `all_rooms` : roomFilter.replace(`/`, `-`);
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+    window.notebookAppApi.triggerFileDownload({
+      content: csvContent,
+      contentType: `text/csv`,
+      encoding: `UTF-8`,
+      filename: `health_m2_scores_${fileSuffix}.csv`
+    });
+    showInlineMsg(`teacher-table-msg`, `ดาวน์โหลดไฟล์ CSV เรียบร้อยแล้ว`, `is-success`);
+  } else {
+    showInlineMsg(`teacher-table-msg`, `พร้อมส่งออก CSV (${rows.length} รายการ)`, `is-info`);
+  }
+}
+
+async function copyGasScript() {
+  const msgEl = elById(`copy-gas-msg`);
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+      await navigator.clipboard.writeText(GAS_SCRIPT_TEMPLATE);
+      if (msgEl) msgEl.textContent = `คัดลอกโค้ดแล้ว!`;
+    } else {
+      if (msgEl) msgEl.textContent = `กรุณาเลือกคัดลอกข้อความในกล่องโค้ดด้านล่าง`;
+    }
+  } catch (e) {
+    if (msgEl) msgEl.textContent = `กรุณาเลือกคัดลอกข้อความในกล่องโค้ดด้านล่าง`;
+  }
+}
+
+// =========================================================================
+// 7. BOOTSTRAP
+// =========================================================================
+async function initApp() {
+  await loadSavedState();
+  renderClassroomPills();
+  updateSyncChip();
+  renderLockBanner();
+
+  const codeBox = elById(`gas-code-block`);
+  if (codeBox) codeBox.textContent = GAS_SCRIPT_TEMPLATE;
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+document.addEventListener(`DOMContentLoaded`, initApp);
+</script>
+</body>
+</html>
