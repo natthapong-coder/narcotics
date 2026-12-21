@@ -93,7 +93,7 @@
     <p class="notice">⚡ อนุญาตให้เปิดหนังสือประกอบได้ ต้องทำเต็มเวลาข้อละ 30 วินาที</p>
 
     <div class="divider"></div>
-    <!-- ปุ่มทดสอบระบบและปุ่มเข้าดูคะแนนสำหรับครู -->
+    <!-- ปุ่มสำหรับครู -->
     <button class="btn btn-secondary" onclick="testSystemConnection()">🧪 ทดสอบส่งคะแนนเข้า Google Sheets (ครู)</button>
     <button class="btn btn-secondary" style="background:#0284C7;" onclick="openGoogleSheet()">📊 ตรวจเข้าดูคะแนนใน Google Sheets (ครู)</button>
   </div>
@@ -130,8 +130,10 @@
 </div>
 
 <script>
-  // ลิงก์ Google Apps Script ตัวใหม่ (Public)
+  // ลิงก์ Google Apps Script สำหรับรับส่งข้อมูลคะแนน
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxoDRBXaMKJ9i0gYN2HtTPI2wLkDOI0EjABWdbKAwVIWh0VMA7yxdX8sq-tmBWZvgM/exec";
+  // ลิงก์ Google Sheets สำหรับเปิดตรวจคะแนนโดยตรง
+  const GOOGLE_SHEET_URL = "https://docs.google.com/spreadsheets/d/1z2jDafnJYW9w4OFYJynmUqNOExhLfdoOiP_vMQbJUfQ/edit?gid=0#gid=0";
   const TEACHER_PIN = "212224";
 
   // คลังข้อสอบเชิงทฤษฎี & กรณีศึกษา ม.2 (40 ข้อ)
@@ -297,18 +299,17 @@
     if(pin === TEACHER_PIN) {
       alert('กำลังส่งข้อมูลทดสอบไปยัง Google Sheets...');
       await sendToSheet("ม.2/1", 0, "[ทดสอบระบบโดยคุณครู]", 40);
-      alert('✅ ส่งข้อมูลทดสอบเรียบร้อยแล้ว!\n\nชีต "ม.2/1" จะถูกสร้างขึ้นใน Google Sheets ของคุณครูทันที สามารถกดปุ่ม "📊 ตรวจเข้าดูคะแนน" เพื่อตรวจสอบได้ครับ');
+      alert('✅ ส่งข้อมูลทดสอบเรียบร้อยแล้ว!\n\nชีต "ม.2/1" จะถูกสร้างขึ้นใน Google Sheets ของคุณครู สามารถกดปุ่ม "📊 ตรวจเข้าดูคะแนน" เพื่อเปิดดูตารางคะแนนได้เลยครับ');
     } else if(pin !== null) {
       alert('รหัสผ่านไม่ถูกต้อง');
     }
   }
 
-  // เปิด Google Sheets ตรวจดูคะแนน
+  // เปิด Google Sheets ตรวจดูคะแนนโดยตรง
   function openGoogleSheet() {
     const pin = prompt('กรุณากรอกรหัสผ่านครู (Teacher PIN) เพื่อเข้าดูตารางคะแนน:');
     if(pin === TEACHER_PIN) {
-      // เปิดไฟล์ Google Sheets ของคุณครู
-      window.open("https://docs.google.com/spreadsheets/", "_blank");
+      window.open(GOOGLE_SHEET_URL, "_blank");
     } else if(pin !== null) {
       alert('รหัสผ่านไม่ถูกต้อง');
     }
