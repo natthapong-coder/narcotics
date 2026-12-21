@@ -130,8 +130,8 @@
 </div>
 
 <script>
-  // ลิงก์ Google Apps Script สำหรับรับส่งข้อมูลคะแนน
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxoDRBXaMKJ9i0gYN2HtTPI2wLkDOI0EjABWdbKAwVIWh0VMA7yxdX8sq-tmBWZvgM/exec";
+  // ลิงก์ Google Apps Script ตัวใหม่ล่าสุด
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxBQa5G9-gk3EZakcojI5MJg5fRlGKVTChziyyoCcxm4mtMRJ996ZwQPNuR59bg6TcV/exec";
   // ลิงก์ Google Sheets สำหรับเปิดตรวจคะแนนโดยตรง
   const GOOGLE_SHEET_URL = "https://docs.google.com/spreadsheets/d/1z2jDafnJYW9w4OFYJynmUqNOExhLfdoOiP_vMQbJUfQ/edit?gid=0#gid=0";
   const TEACHER_PIN = "212224";
@@ -293,19 +293,19 @@
     }
   }
 
-  // ทดสอบการส่งข้อมูลโดยคุณครู
+  // ปุ่มกดทดสอบการส่งข้อมูลโดยคุณครู
   async function testSystemConnection() {
     const pin = prompt('กรุณากรอกรหัสผ่านครู (Teacher PIN) เพื่อทดสอบการส่งข้อมูล:');
     if(pin === TEACHER_PIN) {
       alert('กำลังส่งข้อมูลทดสอบไปยัง Google Sheets...');
       await sendToSheet("ม.2/1", 0, "[ทดสอบระบบโดยคุณครู]", 40);
-      alert('✅ ส่งข้อมูลทดสอบเรียบร้อยแล้ว!\n\nชีต "ม.2/1" จะถูกสร้างขึ้นใน Google Sheets ของคุณครู สามารถกดปุ่ม "📊 ตรวจเข้าดูคะแนน" เพื่อเปิดดูตารางคะแนนได้เลยครับ');
+      alert('✅ ส่งข้อมูลทดสอบเรียบร้อยแล้ว!\n\nกรุณากดปุ่ม "📊 ตรวจเข้าดูคะแนน" เพื่อเปิดดูไฟล์ Google Sheets และตรวจดูว่าชีต "ม.2/1" มีข้อมูลทดสอบเด้งขึ้นมาหรือไม่ครับ');
     } else if(pin !== null) {
       alert('รหัสผ่านไม่ถูกต้อง');
     }
   }
 
-  // เปิด Google Sheets ตรวจดูคะแนนโดยตรง
+  // ปุ่มเปิด Google Sheets ตรวจดูคะแนนโดยตรง
   function openGoogleSheet() {
     const pin = prompt('กรุณากรอกรหัสผ่านครู (Teacher PIN) เพื่อเข้าดูตารางคะแนน:');
     if(pin === TEACHER_PIN) {
