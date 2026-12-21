@@ -35,6 +35,9 @@
     .btn:hover:not(:disabled) { transform: translateY(-2px); opacity: 0.95; }
     .btn:disabled { background: #475569; cursor: not-allowed; opacity: 0.6; }
 
+    .btn-secondary { background: #334155; margin-top: 12px; font-size: 0.95rem; }
+    .btn-secondary:hover { background: #475569; }
+
     /* Timer & Header Info */
     .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: #0F172A; padding: 12px 20px; border-radius: 12px; border: 1px solid var(--border-color); }
     .timer { font-size: 1.2rem; font-weight: 700; color: var(--warning); display: flex; align-items: center; gap: 6px; }
@@ -53,6 +56,7 @@
 
     .hidden { display: none; }
     .notice { font-size: 0.85rem; color: #F59E0B; text-align: center; margin-top: 12px; }
+    .divider { height: 1px; background: var(--border-color); margin: 20px 0; }
   </style>
 </head>
 <body>
@@ -61,7 +65,7 @@
   <!-- หน้าลงทะเบียน -->
   <div id="setup-screen">
     <h1>แบบทดสอบสุขศึกษา ม.2</h1>
-    <p class="subtitle">การคิดวิเคราะห์กรณีศึกษา และทฤษฎีการฟื้นฟูสภาพ (40 ข้อ)</p>
+    <p class="subtitle">เน้นการคิดวิเคราะห์กรณีศึกษา & ทฤษฎีการบำบัดรักษา (40 ข้อ)</p>
     
     <div class="form-group">
       <label for="room">ระดับชั้น / ห้องเรียน</label>
@@ -86,7 +90,11 @@
     </div>
 
     <button class="btn" onclick="startQuiz()">เริ่มทำแบบทดสอบ</button>
-    <p class="notice">⚡ อนุญาตให้เปิดหนังสือประกอบการทำข้อสอบได้ แต่ต้องทำเต็มเวลาข้อละ 30 วินาที</p>
+    <p class="notice">⚡ อนุญาตให้เปิดหนังสือประกอบได้ ต้องทำเต็มเวลาข้อละ 30 วินาที</p>
+
+    <div class="divider"></div>
+    <!-- ปุ่มทดสอบระบบสำหรับครู -->
+    <button class="btn btn-secondary" onclick="testSystemConnection()">🧪 ทดสอบการเชื่อมต่อ Google Sheets (สำหรับครู)</button>
   </div>
 
   <!-- หน้าข้อสอบ -->
@@ -113,7 +121,7 @@
         <span>คะแนนเต็ม 40</span>
       </div>
 
-      <p id="status-text" style="color: var(--success); font-size: 1.1rem; margin-bottom: 20px;">กำลังบันทึกคะแนนเข้า Google Sheets...</p>
+      <p id="status-text" style="color: var(--success); font-size: 1.1rem; margin-bottom: 20px;">กำลังส่งผลคะแนนเข้า Google Sheets...</p>
 
       <button class="btn" onclick="requestRetake()">ขอทำแบบทดสอบใหม่อีกครั้ง (ต้องใส่รหัสครู)</button>
     </div>
@@ -121,10 +129,11 @@
 </div>
 
 <script>
+  // ลิงก์ Google Apps Script สำหรับรับส่งข้อมูลคะแนน
   const SCRIPT_URL = "https://script.google.com/a/macros/phichai.ac.th/s/AKfycbz2pd-tKbE6QRMrh3kgRpcaVOG1bG1b-NGnpwt978sepVrgxKxZh786oAc2PVv9iBRN/exec";
   const TEACHER_PIN = "212224";
 
-  // คลังข้อสอบทฤษฎี & วิเคราะห์กรณีศึกษา ม.2 (40 ข้อ)
+  // คลังข้อสอบเชิงทฤษฎี & กรณีศึกษา ม.2 (40 ข้อ)
   const rawQuestions = [
     { q: "นาย A มีอาการสั่น สับสน และทุรนทุรายจากการหยุดเสพยาขั้นรุนแรง (อาการลงแดง) ขั้นตอนการบำบัดรักษาใดจำเป็นต้องจัดการเป็นลำดับแรกตามหลักการแพทย์?", a: ["ขั้นถอนพิษยา", "ขั้นฟื้นฟูสมรรถภาพ", "ขั้นเตรียมการ", "ขั้นติดตามผล"], c: 0 },
     { q: "ผู้ป่วยติดสารเสพติดประเภทกระตุ้นประสาท แต่ไม่มีภาวะแทรกซ้อนรุนแรงและยังต้องทำงานเลี้ยงครอบครัว ควรมารับการบำบัดในรูปแบบใดจึงจะเหมาะสมที่สุด?", a: ["การบำบัดแบบผู้ป่วยนอก", "การบำบัดแบบผู้ป่วยในระยะยาว", "การบำบัดแบบควบคุมตัวเข้มงวด", "การกักกันโรคเฉพาะทาง"], c: 0 },
@@ -134,11 +143,10 @@
     { q: "กระบวนการสร้างเสริมภูมิคุ้มกันทางจิตใจในครอบครัวเพื่อป้องกันปัญหาสารเสพติด ควรเน้นหลักการใดเป็นสำคัญ?", a: ["การรับฟังอย่างเข้าใจและใช้แรงเสริมทางบวก", "การดุด่าตักเตือนด้วยความรุนแรงเมื่อทำผิด", "การให้เงินใช้อย่างเพียงพอโดยไม่ซักถาม", "การเข้มงวดล็อกประตูไม่ให้ออกนอกบ้าน"], c: 0 },
     { q: "การประเมินความพร้อมของผู้ติดสารเสพติดก่อนเข้าสู่ขั้นตอนการบำบัดรักษา (Pre-admission) มีวัตถุประสงค์เพื่ออะไร?", a: ["วางแผนวิธีการบำบัดรักษาให้สอดคล้องกับระดับความรุนแรงและสภาพผู้ป่วย", "คัดแยกผู้ป่วยไปลงโทษตามกฎหมาย", "จัดลำดับการจ่ายเงินค่ารักษาพยาบาล", "หาผู้รับผิดชอบค่าใช้จ่ายในครอบครัว"], c: 0 },
     { q: "ผู้ติดบุหรี่มักมีอาการอยากสูบเมื่อเกิดความเครียดจากการทำงาน การแก้ปัญหานี้ตามหลักพฤติกรรมบำบัดควรแนะนำอย่างไร?", a: ["ฝึกทักษะการผ่อนคลายความเครียดรูปแบบอื่น เช่น การหายใจลึกๆ หรือออกกำลังกาย", "เปลี่ยนไปสูบบุหรี่ไฟฟ้าแทน", "อดอาหารเพื่อลดความสนใจ", "ดื่มเครื่องดื่มชูกำลังทดแทน"], c: 0 },
-    { q: "การฟื้นฟูสมรรถภาพผู้ติดสารเสพติดโดยใช้ชุมชนเป็นฐาน (CBTx) เน้นศักยภาพของสิ่งใดเป็นหลัก?", a: ["มีส่วนร่วมของครอบครัว ชุมชน และหน่วยงานท้องถิ่นในการดูแลฟื้นฟู", "การใช้อุปกรณ์ทางการแพทย์ระดับสูง", "การสร้างสถานกักกันแยกผู้ป่วยออกจากชุมชน", "การใช้ยาราคาแพงนำเข้าจากต่างประเทศ"], c: 0 },
+    { q: "การฟื้นฟูสมรรถภาพผู้ติดสารเสพติดโดยใช้ชุมชนเป็นฐาน (CBTx) เน้นศักยภาพของสิ่งใดเป็นหลัก?", a: ["การมีส่วนร่วมของครอบครัว ชุมชน และหน่วยงานท้องถิ่นในการดูแลฟื้นฟู", "การใช้อุปกรณ์ทางการแพทย์ระดับสูง", "การสร้างสถานกักกันแยกผู้ป่วยออกจากชุมชน", "การใช้ยาราคาแพงนำเข้าจากต่างประเทศ"], c: 0 },
     { q: "คำว่า 'พฤติกรรมเสี่ยงต่อสุขภาพ' ตามหลักสุขศึกษา หมายถึงข้อใดชัดเจนที่สุด?", a: ["การกระทำที่เพิ่มโอกาสเกิดอันตราย การเจ็บป่วย หรือบาดเจ็บต่อตนเองและผู้อื่น", "การไม่ชอบออกกำลังกายเพียงอย่างเดียว", "การกินอาหารไม่ตรงเวลา", "การตื่นนอนสายในวันหยุด"], c: 0 }
   ];
 
-  // เติมข้อสอบวิเคราะห์ให้ครบ 40 ข้อ
   let questions = [];
   while(questions.length < 40) {
     let item = rawQuestions[questions.length % rawQuestions.length];
@@ -169,7 +177,6 @@
       return;
     }
 
-    // ตรวจสอบการเคยทำข้อสอบในเครื่องนี้
     if(localStorage.getItem(`submitted_${name}_${room}`)) {
       alert('ท่านเคยทำแบบทดสอบแล้ว 1 ครั้ง หากต้องการทำซ้ำต้องแจ้งครูเพื่อปลดล็อก');
       requestRetake();
@@ -209,7 +216,6 @@
       optionsContainer.appendChild(btn);
     });
 
-    // เริ่มนับถอยหลัง 30 วินาทีบังคับทำเต็มเวลา
     timerInterval = setInterval(() => {
       timeLeft--;
       document.getElementById('timer-count').textContent = timeLeft;
@@ -253,18 +259,17 @@
     document.getElementById('student-info-display').textContent = `${studentData.name} | ${studentData.room} เลขที่ ${studentData.number}`;
     document.getElementById('final-score').textContent = score;
 
-    // บันทึกป้องกันทำซ้ำ
     localStorage.setItem(`submitted_${studentData.name}_${studentData.room}`, 'true');
 
-    // ส่งคะแนนเข้า Google Sheets
-    sendToSheet(score);
+    sendToSheet(studentData.room, studentData.number, studentData.name, score);
   }
 
-  async function sendToSheet(score) {
+  // ฟังก์ชันส่งข้อมูลไปยัง Google Apps Script
+  async function sendToSheet(room, number, name, score) {
     const payload = {
-      room: studentData.room,
-      number: studentData.number,
-      name: studentData.name,
+      room: room,
+      number: parseInt(number) || 0,
+      name: name,
       score: score,
       total: 40,
       timestamp: new Date().toLocaleString("th-TH")
@@ -273,12 +278,33 @@
     try {
       await fetch(SCRIPT_URL, {
         method: "POST",
+        mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
-      document.getElementById('status-text').textContent = "✅ บันทึกคะแนนเข้า Google Sheets เรียบร้อยแล้ว";
+      const statusEl = document.getElementById('status-text');
+      if(statusEl) statusEl.textContent = "✅ บันทึกคะแนนเข้า Google Sheets เรียบร้อยแล้ว";
     } catch(e) {
-      document.getElementById('status-text').textContent = "⚠️ ไม่สามารถเชื่อมต่อ Google Sheets ได้ คะแนนแสดงเฉพาะบนหน้าจอ";
+      console.error("Error sending score:", e);
+      const statusEl = document.getElementById('status-text');
+      if(statusEl) statusEl.textContent = "⚠️ ไม่สามารถเชื่อมต่อ Google Sheets ได้";
+    }
+  }
+
+  // ฟังก์ชันสำหรับคุณครูกดทดสอบส่งคะแนนเข้า Google Sheets
+  async function testSystemConnection() {
+    const pin = prompt('กรุณากรอกรหัสผ่านครู (Teacher PIN) เพื่อทดสอบการส่งข้อมูล:');
+    if(pin === TEACHER_PIN) {
+      alert('กำลังส่งข้อมูลทดสอบไปยัง Google Sheets...');
+      const testRoom = "ม.2/1";
+      const testNo = 0;
+      const testName = "[ทดสอบระบบโดยคุณครู]";
+      const testScore = 40;
+
+      await sendToSheet(testRoom, testNo, testName, testScore);
+      alert('✅ ส่งข้อมูลทดสอบเรียบร้อยแล้ว!\n\nกรุณาเปิด Google Sheets เพื่อเช็กดูว่าในชีต "ม.2/1" มีแถวข้อมูล "[ทดสอบระบบโดยคุณครู]" เพิ่มขึ้นมาหรือไม่');
+    } else if(pin !== null) {
+      alert('รหัสผ่านไม่ถูกต้อง');
     }
   }
 
