@@ -35,7 +35,7 @@
     .btn:hover:not(:disabled) { transform: translateY(-2px); opacity: 0.95; }
     .btn:disabled { background: #475569; cursor: not-allowed; opacity: 0.6; }
 
-    .btn-secondary { background: #334155; margin-top: 12px; font-size: 0.95rem; }
+    .btn-secondary { background: #334155; margin-top: 10px; font-size: 0.95rem; }
     .btn-secondary:hover { background: #475569; }
 
     /* Timer & Header Info */
@@ -93,8 +93,9 @@
     <p class="notice">⚡ อนุญาตให้เปิดหนังสือประกอบได้ ต้องทำเต็มเวลาข้อละ 30 วินาที</p>
 
     <div class="divider"></div>
-    <!-- ปุ่มทดสอบระบบสำหรับครู -->
-    <button class="btn btn-secondary" onclick="testSystemConnection()">🧪 ทดสอบการเชื่อมต่อ Google Sheets (สำหรับครู)</button>
+    <!-- ปุ่มทดสอบระบบและปุ่มเข้าดูคะแนนสำหรับครู -->
+    <button class="btn btn-secondary" onclick="testSystemConnection()">🧪 ทดสอบส่งคะแนนเข้า Google Sheets (ครู)</button>
+    <button class="btn btn-secondary" style="background:#0284C7;" onclick="openGoogleSheet()">📊 ตรวจเข้าดูคะแนนใน Google Sheets (ครู)</button>
   </div>
 
   <!-- หน้าข้อสอบ -->
@@ -129,8 +130,8 @@
 </div>
 
 <script>
-  // ลิงก์ Google Apps Script สำหรับรับส่งข้อมูลคะแนน
-  const SCRIPT_URL = "https://script.google.com/a/macros/phichai.ac.th/s/AKfycbz2pd-tKbE6QRMrh3kgRpcaVOG1bG1b-NGnpwt978sepVrgxKxZh786oAc2PVv9iBRN/exec";
+  // ลิงก์ Google Apps Script ตัวใหม่ (Public)
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxoDRBXaMKJ9i0gYN2HtTPI2wLkDOI0EjABWdbKAwVIWh0VMA7yxdX8sq-tmBWZvgM/exec";
   const TEACHER_PIN = "212224";
 
   // คลังข้อสอบเชิงทฤษฎี & กรณีศึกษา ม.2 (40 ข้อ)
@@ -264,7 +265,6 @@
     sendToSheet(studentData.room, studentData.number, studentData.name, score);
   }
 
-  // ฟังก์ชันส่งข้อมูลไปยัง Google Apps Script
   async function sendToSheet(room, number, name, score) {
     const payload = {
       room: room,
@@ -291,18 +291,24 @@
     }
   }
 
-  // ฟังก์ชันสำหรับคุณครูกดทดสอบส่งคะแนนเข้า Google Sheets
+  // ทดสอบการส่งข้อมูลโดยคุณครู
   async function testSystemConnection() {
     const pin = prompt('กรุณากรอกรหัสผ่านครู (Teacher PIN) เพื่อทดสอบการส่งข้อมูล:');
     if(pin === TEACHER_PIN) {
       alert('กำลังส่งข้อมูลทดสอบไปยัง Google Sheets...');
-      const testRoom = "ม.2/1";
-      const testNo = 0;
-      const testName = "[ทดสอบระบบโดยคุณครู]";
-      const testScore = 40;
+      await sendToSheet("ม.2/1", 0, "[ทดสอบระบบโดยคุณครู]", 40);
+      alert('✅ ส่งข้อมูลทดสอบเรียบร้อยแล้ว!\n\nชีต "ม.2/1" จะถูกสร้างขึ้นใน Google Sheets ของคุณครูทันที สามารถกดปุ่ม "📊 ตรวจเข้าดูคะแนน" เพื่อตรวจสอบได้ครับ');
+    } else if(pin !== null) {
+      alert('รหัสผ่านไม่ถูกต้อง');
+    }
+  }
 
-      await sendToSheet(testRoom, testNo, testName, testScore);
-      alert('✅ ส่งข้อมูลทดสอบเรียบร้อยแล้ว!\n\nกรุณาเปิด Google Sheets เพื่อเช็กดูว่าในชีต "ม.2/1" มีแถวข้อมูล "[ทดสอบระบบโดยคุณครู]" เพิ่มขึ้นมาหรือไม่');
+  // เปิด Google Sheets ตรวจดูคะแนน
+  function openGoogleSheet() {
+    const pin = prompt('กรุณากรอกรหัสผ่านครู (Teacher PIN) เพื่อเข้าดูตารางคะแนน:');
+    if(pin === TEACHER_PIN) {
+      // เปิดไฟล์ Google Sheets ของคุณครู
+      window.open("https://docs.google.com/spreadsheets/", "_blank");
     } else if(pin !== null) {
       alert('รหัสผ่านไม่ถูกต้อง');
     }
