@@ -56,6 +56,24 @@
 
     .hidden { display: none; }
     .notice { font-size: 0.85rem; color: #F59E0B; text-align: center; margin-top: 12px; }
+    .container.wide { max-width: 860px; }
+    h2 { font-size: 1.1rem; margin: 6px 0 12px; color: #E2E8F0; }
+    textarea { width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border-color); background: #0F172A; color: #FFF; font-size: 1rem; outline: none; min-height: 80px; resize: vertical; }
+    textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.3); }
+    .row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+    .row .grow { flex: 1; min-width: 160px; }
+    .row .btn { width: auto; padding: 12px 20px; margin-top: 0; }
+    .btn-extend { background: #B45309; font-size: 0.95rem; margin-top: 12px; }
+    .btn-extend:hover:not(:disabled) { background: #D97706; }
+    .btn-danger { background: #B91C1C; }
+    .q-item { background: #0F172A; border: 1px solid var(--border-color); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+    .q-item.off { opacity: 0.5; }
+    .q-item .q-text { font-size: 0.98rem; line-height: 1.5; margin-bottom: 4px; }
+    .q-item .q-ans { font-size: 0.85rem; color: var(--success); margin-bottom: 8px; }
+    .q-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .q-actions .btn { width: auto; padding: 6px 14px; font-size: 0.85rem; margin-top: 0; }
+    .q-actions label { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 0 auto; font-size: 0.85rem; }
+    .q-actions input[type=checkbox] { width: auto; }
     .divider { height: 1px; background: var(--border-color); margin: 20px 0; }
   </style>
 </head>
@@ -65,7 +83,7 @@
   <!-- หน้าลงทะเบียน -->
   <div id="setup-screen">
     <h1>แบบทดสอบสุขศึกษา ม.2</h1>
-    <p class="subtitle">เรื่อง การช่วยเหลือฟื้นฟูผู้ติดสารเสพติด (40 ข้อ ไม่ซ้ำกัน)</p>
+    <p class="subtitle">เรื่อง การช่วยเหลือฟื้นฟูผู้ติดสารเสพติด (ข้อสอบสุ่มลำดับ ไม่ซ้ำกัน)</p>
 
     <div class="form-group">
       <label for="room">ระดับชั้น / ห้องเรียน</label>
@@ -89,19 +107,20 @@
       <input type="text" id="student-name" placeholder="เด็กชาย/เด็กหญิง สมชาย ใจดี">
     </div>
 
-    <button class="btn" onclick="startQuiz()">เริ่มทำแบบทดสอบ</button>
+    <button class="btn" id="start-btn" onclick="startQuiz()">เริ่มทำแบบทดสอบ</button>
     <p class="notice">⚡ กดถัดไปได้เมื่อผ่านไป 15 วินาที / ระบบจะเปลี่ยนข้อให้อัตโนมัติเมื่อครบ 30 วินาที</p>
 
     <div class="divider"></div>
     <!-- ปุ่มสำหรับครู -->
     <button class="btn btn-secondary" onclick="testSystemConnection()">🧪 ทดสอบส่งคะแนนเข้า Google Sheets (ครู)</button>
     <button class="btn btn-secondary" style="background:#0284C7;" onclick="openGoogleSheet()">📊 ตรวจเข้าดูคะแนนใน Google Sheets (ครู)</button>
+    <button class="btn btn-secondary" style="background:#7C3AED;" onclick="openAdmin()">⚙️ หลังบ้าน จัดการ/เพิ่มข้อสอบ (ครู)</button>
   </div>
 
   <!-- หน้าข้อสอบ -->
   <div id="quiz-screen" class="hidden">
     <div class="quiz-header">
-      <div class="q-count">ข้อที่ <span id="current-q">1</span> / 40</div>
+      <div class="q-count">ข้อที่ <span id="current-q">1</span> / <span id="total-q">40</span></div>
       <div class="timer">⏳ <span id="timer-count">30</span> วินาที</div>
     </div>
 
@@ -109,6 +128,7 @@
     <div class="options" id="options-container"></div>
 
     <button class="btn" id="next-btn" disabled onclick="manualNextQuestion()">ถัดไป (รอครบ 15 วิ)</button>
+    <button class="btn btn-extend" id="extend-btn" onclick="extendTime()">⏱ ต่อเวลา +15 วินาที</button>
   </div>
 
   <!-- หน้าสรุปผล -->
@@ -119,13 +139,49 @@
 
       <div class="score-circle">
         <div id="final-score">0</div>
-        <span>คะแนนเต็ม 40</span>
+        <span>คะแนนเต็ม <b id="full-score">40</b></span>
       </div>
 
       <p id="status-text" style="color: var(--success); font-size: 1.1rem; margin-bottom: 20px;">กำลังส่งผลคะแนนเข้า Google Sheets...</p>
 
       <button class="btn" onclick="requestRetake()">ขอทำแบบทดสอบใหม่อีกครั้ง (ต้องใส่รหัสครู)</button>
     </div>
+  </div>
+
+  <!-- หน้าหลังบ้านสำหรับครู -->
+  <div id="admin-screen" class="hidden">
+    <h1>⚙️ หลังบ้าน จัดการข้อสอบ</h1>
+    <p class="subtitle" id="admin-summary"></p>
+
+    <h2>ตั้งค่าการสอบ</h2>
+    <div class="row">
+      <div class="grow">
+        <label for="exam-count">จำนวนข้อที่สุ่มให้นักเรียนต่อครั้ง (0 = ใช้ทุกข้อที่เปิดใช้งาน)</label>
+        <input type="number" id="exam-count" min="0" max="500">
+      </div>
+      <button class="btn btn-secondary" onclick="saveCount()">บันทึก</button>
+    </div>
+
+    <div class="divider"></div>
+    <h2 id="form-title">เพิ่มข้อสอบใหม่</h2>
+    <div class="form-group"><label for="f-q">โจทย์</label><textarea id="f-q"></textarea></div>
+    <div class="form-group"><label for="f-c">คำตอบที่ถูกต้อง</label><input type="text" id="f-c"></div>
+    <div class="form-group"><label for="f-w1">ตัวเลือกผิด ข้อ 1</label><input type="text" id="f-w1"></div>
+    <div class="form-group"><label for="f-w2">ตัวเลือกผิด ข้อ 2</label><input type="text" id="f-w2"></div>
+    <div class="form-group"><label for="f-w3">ตัวเลือกผิด ข้อ 3 (ไม่ใส่ได้)</label><input type="text" id="f-w3"></div>
+    <div class="row">
+      <button class="btn" id="save-q-btn" onclick="saveQuestion()">เพิ่มข้อสอบ</button>
+      <button class="btn btn-secondary hidden" id="cancel-edit-btn" onclick="resetForm()">ยกเลิกการแก้ไข</button>
+    </div>
+    <p class="notice">ระบบสุ่มตำแหน่งตัวเลือกให้เองตอนแสดงผล จึงไม่ต้องสลับลำดับ</p>
+
+    <div class="divider"></div>
+    <h2>รายการข้อสอบทั้งหมด</h2>
+    <div id="admin-list"></div>
+
+    <div class="divider"></div>
+    <button class="btn btn-secondary" onclick="importDefaults()">📥 นำเข้าข้อสอบเริ่มต้น 40 ข้อ (เรื่องฟื้นฟูผู้ติดสารเสพติด)</button>
+    <button class="btn btn-secondary" onclick="closeAdmin()">← กลับหน้าแรก</button>
   </div>
 </div>
 
@@ -135,6 +191,9 @@
   // ลิงก์ Google Sheets สำหรับตรวจคะแนน
   const GOOGLE_SHEET_URL = "https://docs.google.com/spreadsheets/d/1z2jDafnJYW9w4OFYJynmUqNOExhLfdoOiP_vMQbJUfQ/edit?gid=0#gid=0";
   const TEACHER_PIN = "212224";
+  // ลิงก์ Apps Script "คลังข้อสอบ" (Code_QuestionBank.gs) — วางลิงก์ที่ได้จากการ Deploy ที่นี่
+  // ถ้าปล่อยว่างไว้ ระบบจะใช้ข้อสอบชุดสำรองที่ฝังในไฟล์นี้ และยังเข้าหลังบ้านไม่ได้
+  const QUESTIONS_URL = "https://script.google.com/macros/s/AKfycbyjAB8r8nfb5r0XEFsiqmV2OvMLL4lMmhbRd5a1KA1B72Z-M2O4gJPMpbwtsJNA5ZoF/exec";
 
   // คลังข้อสอบ 40 ข้อ จากสื่อ "การช่วยเหลือฟื้นฟูผู้ติดสารเสพติด" (วิธีการบำบัดรักษา + ปัจจัยช่วยเหลือฟื้นฟู/แหล่งช่วยเหลือ)
   // ตัวเลือกแรก (c: 0) คือข้อที่ถูกต้องเสมอ ระบบจะสุ่มตำแหน่งตัวเลือกตอนแสดงผล
@@ -181,13 +240,18 @@
     { q: "ผู้ผ่านการบำบัดรู้สึกเครียดและเริ่มนึกถึงสารเสพติด ควรจัดการอารมณ์และความเครียดอย่างไรจึงเหมาะสม?", a: ["พักผ่อน ออกกำลังกาย หรือทำกิจกรรมที่สนุกสนาน เพื่อไม่ให้นึกถึงสารเสพติด", "ปล่อยให้อารมณ์เป็นตัวตัดสินใจทุกเรื่อง", "เก็บความเครียดไว้คนเดียวและไม่ทำกิจกรรมใด ๆ", "ลองใช้สารเสพติดเพียงครั้งเดียวเพื่อผ่อนคลาย"], c: 0 }
   ];
 
-  const TOTAL_Q = rawQuestions.length;
+
+  const BUILTIN_COUNT = rawQuestions.length;
+  const MAX_EXTENDS = 15;      // ต่อเวลาได้รวม 15 ครั้งต่อการสอบ 1 ครั้ง
+  const EXTEND_SEC  = 15;      // ครั้งละ 15 วินาที
+
   let questions = [];
+  let TOTAL_Q = BUILTIN_COUNT;
   let currentQIndex = 0;
   let userAnswers = [];
   let studentData = {};
   let timerInterval;
-  let timeLeft = 30;
+  let elapsed = 0, allowed = 30, extendsLeft = MAX_EXTENDS, isLastQ = false;
 
   function shuffle(array) {
     let arr = [...array];
@@ -198,7 +262,24 @@
     return arr;
   }
 
-  function startQuiz() {
+  // ---------- โหลดคลังข้อสอบ (จาก Google Sheets ถ้าตั้งค่าไว้ ไม่เช่นนั้นใช้ชุดที่ฝังในไฟล์) ----------
+  async function loadQuestionBank() {
+    if (!QUESTIONS_URL) return { list: rawQuestions, count: 0 };
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 10000);
+      const res = await fetch(QUESTIONS_URL + '?action=list&t=' + Date.now(), { signal: ctrl.signal });
+      clearTimeout(timer);
+      const data = await res.json();
+      if (data.ok && Array.isArray(data.questions) && data.questions.length > 0) {
+        const valid = data.questions.filter(q => q.q && Array.isArray(q.a) && q.a.length >= 2);
+        if (valid.length > 0) return { list: valid, count: Number(data.examCount) || 0 };
+      }
+    } catch (e) { console.error('โหลดข้อสอบจาก Sheets ไม่สำเร็จ ใช้ชุดสำรองในไฟล์แทน', e); }
+    return { list: rawQuestions, count: 0 };
+  }
+
+  async function startQuiz() {
     const room = document.getElementById('room').value;
     const number = document.getElementById('student-no').value;
     const name = document.getElementById('student-name').value.trim();
@@ -214,29 +295,60 @@
       return;
     }
 
-    studentData = { room, number, name };
-    // สุ่มลำดับข้อสอบแบบไม่ซ้ำกัน
-    questions = shuffle(rawQuestions);
+    const btn = document.getElementById('start-btn');
+    btn.disabled = true; btn.textContent = 'กำลังโหลดข้อสอบ...';
+    const bank = await loadQuestionBank();
+    btn.disabled = false; btn.textContent = 'เริ่มทำแบบทดสอบ';
 
+    studentData = { room, number, name };
+    let pool = shuffle(bank.list);
+    if (bank.count > 0 && bank.count < pool.length) pool = pool.slice(0, bank.count);
+    questions = pool;
+    TOTAL_Q = questions.length;
+    currentQIndex = 0; userAnswers = []; extendsLeft = MAX_EXTENDS;
+
+    document.getElementById('total-q').textContent = TOTAL_Q;
     document.getElementById('setup-screen').classList.add('hidden');
     document.getElementById('quiz-screen').classList.remove('hidden');
 
     loadQuestion();
   }
 
-  function loadQuestion() {
-    clearInterval(timerInterval);
-    timeLeft = 30;
-
-    const qData = questions[currentQIndex];
-    const isLast = (currentQIndex === TOTAL_Q - 1);
-    document.getElementById('current-q').textContent = currentQIndex + 1;
-    document.getElementById('question-text').textContent = qData.q;
+  // ---------- จับเวลา: 30 วินาทีต่อข้อ + ต่อเวลาได้ครั้งละ 15 วินาที รวม 15 ครั้ง ----------
+  function refreshTimerUI() {
+    const timeLeft = Math.max(0, allowed - elapsed);
     document.getElementById('timer-count').textContent = timeLeft;
 
     const nextBtn = document.getElementById('next-btn');
-    nextBtn.disabled = true;
-    nextBtn.textContent = isLast ? "ส่งแบบทดสอบ (รอปลดล็อก 15 วิ)" : "ถัดไป (รอปลดล็อก 15 วิ)";
+    if (elapsed >= 15) {
+      nextBtn.disabled = false;
+      nextBtn.textContent = isLastQ ? "ส่งแบบทดสอบ ➔" : "ข้อถัดไป ➔";
+    } else {
+      const waitSec = 15 - elapsed;
+      nextBtn.disabled = true;
+      nextBtn.textContent = isLastQ ? `ส่งแบบทดสอบ (รอปลดล็อก ${waitSec} วิ)` : `ถัดไป (รอปลดล็อก ${waitSec} วิ)`;
+    }
+
+    const extBtn = document.getElementById('extend-btn');
+    extBtn.textContent = `⏱ ต่อเวลา +${EXTEND_SEC} วินาที (เหลือ ${extendsLeft}/${MAX_EXTENDS} ครั้ง)`;
+    extBtn.disabled = extendsLeft <= 0;
+  }
+
+  function extendTime() {
+    if (extendsLeft <= 0) return;
+    extendsLeft--;
+    allowed += EXTEND_SEC;
+    refreshTimerUI();
+  }
+
+  function loadQuestion() {
+    clearInterval(timerInterval);
+    elapsed = 0; allowed = 30;
+    isLastQ = (currentQIndex === TOTAL_Q - 1);
+
+    const qData = questions[currentQIndex];
+    document.getElementById('current-q').textContent = currentQIndex + 1;
+    document.getElementById('question-text').textContent = qData.q;
 
     const optionsContainer = document.getElementById('options-container');
     optionsContainer.innerHTML = '';
@@ -257,22 +369,13 @@
       optionsContainer.appendChild(btn);
     });
 
-    // เริ่มนับถอยหลัง 30 วินาที
+    refreshTimerUI();
+
     timerInterval = setInterval(() => {
-      timeLeft--;
-      document.getElementById('timer-count').textContent = timeLeft;
-
-      // เมื่อผ่านไป 15 วินาทีแรก ( timeLeft <= 15 ) ให้ปลดล็อกปุ่มกด
-      if (timeLeft <= 15) {
-        nextBtn.disabled = false;
-        nextBtn.textContent = isLast ? "ส่งแบบทดสอบ ➔" : "ข้อถัดไป ➔";
-      } else {
-        const waitSec = timeLeft - 15;
-        nextBtn.textContent = isLast ? `ส่งแบบทดสอบ (รอปลดล็อก ${waitSec} วิ)` : `ถัดไป (รอปลดล็อก ${waitSec} วิ)`;
-      }
-
-      // เมื่อครบ 30 วินาทีเต็ม ( timeLeft <= 0 ) ให้เปลี่ยนข้อให้อัตโนมัติ
-      if(timeLeft <= 0) {
+      elapsed++;
+      refreshTimerUI();
+      // หมดเวลา (รวมเวลาที่ต่อเพิ่มแล้ว) ให้เปลี่ยนข้ออัตโนมัติ
+      if (elapsed >= allowed) {
         clearInterval(timerInterval);
         nextQuestion();
       }
@@ -289,7 +392,7 @@
   }
 
   function manualNextQuestion() {
-    // ปลดล็อกเมื่อครบ 15 วินาที ผู้เรียนกดถัดไปเองได้
+    // ปลดล็อกเมื่อผ่านไป 15 วินาที ผู้เรียนกดถัดไปเองได้
     clearInterval(timerInterval);
     nextQuestion();
   }
@@ -315,6 +418,7 @@
     document.getElementById('result-screen').classList.remove('hidden');
     document.getElementById('student-info-display').textContent = `${studentData.name} | ${studentData.room} เลขที่ ${studentData.number}`;
     document.getElementById('final-score').textContent = score;
+    document.getElementById('full-score').textContent = TOTAL_Q;
 
     localStorage.setItem(`submitted_${studentData.name}_${studentData.room}`, 'true');
 
@@ -352,7 +456,7 @@
     const pin = prompt('กรุณากรอกรหัสผ่านครู (Teacher PIN) เพื่อทดสอบการส่งข้อมูล:');
     if(pin === TEACHER_PIN) {
       alert('กำลังส่งข้อมูลทดสอบไปยัง Google Sheets...');
-      await sendToSheet("ม.2/1", 0, "[ทดสอบระบบโดยคุณครู]", TOTAL_Q);
+      await sendToSheet("ม.2/1", 0, "[ทดสอบระบบโดยคุณครู]", BUILTIN_COUNT);
       alert('✅ ส่งข้อมูลทดสอบเรียบร้อยแล้ว!\n\nกรุณากดปุ่ม "📊 ตรวจเข้าดูคะแนน" เพื่อเปิดดูไฟล์ Google Sheets และตรวจดูว่าชีต "ม.2/1" มีข้อมูลทดสอบเด้งขึ้นมาหรือไม่ครับ');
     } else if(pin !== null) {
       alert('รหัสผ่านไม่ถูกต้อง');
@@ -378,6 +482,174 @@
     } else if(pin !== null) {
       alert('รหัสผ่านไม่ถูกต้อง');
     }
+  }
+
+  // =====================  หลังบ้านสำหรับครู  =====================
+  let adminPin = '', adminRows = [], editingId = null;
+
+  async function api(body) {
+    try {
+      const res = await fetch(QUESTIONS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ pin: adminPin }, body))
+      });
+      return await res.json();
+    } catch (e) {
+      return { ok: false, error: String(e) };
+    }
+  }
+
+  async function openAdmin() {
+    const pin = prompt('กรุณากรอกรหัสผ่านครู (Teacher PIN) เพื่อเข้าหลังบ้าน:');
+    if (pin === null) return;
+    if (pin !== TEACHER_PIN) { alert('รหัสผ่านไม่ถูกต้อง'); return; }
+    if (!QUESTIONS_URL) {
+      alert('ยังไม่ได้ตั้งค่า QUESTIONS_URL ในไฟล์ HTML\nกรุณาติดตั้ง Apps Script คลังข้อสอบก่อน แล้วนำลิงก์มาใส่ (ดูวิธีที่ครูได้รับ)');
+      return;
+    }
+    adminPin = pin;
+    if (!(await refreshAdmin())) return;
+    document.getElementById('setup-screen').classList.add('hidden');
+    document.getElementById('admin-screen').classList.remove('hidden');
+    document.querySelector('.container').classList.add('wide');
+    resetForm();
+  }
+
+  function closeAdmin() {
+    document.getElementById('admin-screen').classList.add('hidden');
+    document.getElementById('setup-screen').classList.remove('hidden');
+    document.querySelector('.container').classList.remove('wide');
+  }
+
+  async function refreshAdmin() {
+    const res = await api({ action: 'adminList' });
+    if (!res.ok) {
+      alert(res.error === 'pin' ? 'รหัสครูใน Apps Script ไม่ตรงกับในไฟล์ HTML' : 'เชื่อมต่อคลังข้อสอบไม่สำเร็จ: ' + (res.error || ''));
+      return false;
+    }
+    adminRows = res.questions || [];
+    document.getElementById('exam-count').value = res.examCount;
+    renderAdmin();
+    return true;
+  }
+
+  function renderAdmin() {
+    const active = adminRows.filter(r => r.active).length;
+    document.getElementById('admin-summary').textContent =
+      `ข้อสอบทั้งหมด ${adminRows.length} ข้อ | เปิดใช้งาน ${active} ข้อ`;
+    const list = document.getElementById('admin-list');
+    list.innerHTML = '';
+    if (adminRows.length === 0) {
+      const p = document.createElement('p');
+      p.className = 'notice';
+      p.textContent = 'ยังไม่มีข้อสอบในคลัง (นักเรียนจะได้ชุดสำรองในไฟล์ HTML) — กด "นำเข้าข้อสอบเริ่มต้น" หรือเพิ่มข้อสอบด้านบน';
+      list.appendChild(p);
+      return;
+    }
+    adminRows.forEach((r, i) => {
+      const box = document.createElement('div');
+      box.className = 'q-item' + (r.active ? '' : ' off');
+
+      const qt = document.createElement('div');
+      qt.className = 'q-text';
+      qt.textContent = `${i + 1}. ${r.q}`;
+      const ans = document.createElement('div');
+      ans.className = 'q-ans';
+      ans.textContent = `เฉลย: ${r.correct}  |  ตัวเลือกผิด ${r.wrongs.length} ข้อ`;
+
+      const act = document.createElement('div');
+      act.className = 'q-actions';
+      const eb = document.createElement('button');
+      eb.className = 'btn btn-secondary'; eb.textContent = '✏️ แก้ไข';
+      eb.onclick = () => editQuestion(r.id);
+      const db = document.createElement('button');
+      db.className = 'btn btn-secondary btn-danger'; db.textContent = '🗑 ลบ';
+      db.onclick = () => deleteQuestion(r.id);
+      const lb = document.createElement('label');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.checked = r.active;
+      cb.onchange = () => toggleQuestion(r.id, cb.checked);
+      lb.appendChild(cb); lb.appendChild(document.createTextNode('เปิดใช้ในข้อสอบ'));
+
+      act.append(eb, db, lb);
+      box.append(qt, ans, act);
+      list.appendChild(box);
+    });
+  }
+
+  function resetForm() {
+    editingId = null;
+    ['f-q','f-c','f-w1','f-w2','f-w3'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('form-title').textContent = 'เพิ่มข้อสอบใหม่';
+    document.getElementById('save-q-btn').textContent = 'เพิ่มข้อสอบ';
+    document.getElementById('cancel-edit-btn').classList.add('hidden');
+  }
+
+  function editQuestion(id) {
+    const r = adminRows.find(x => x.id === id);
+    if (!r) return;
+    editingId = id;
+    document.getElementById('f-q').value = r.q;
+    document.getElementById('f-c').value = r.correct;
+    document.getElementById('f-w1').value = r.wrongs[0] || '';
+    document.getElementById('f-w2').value = r.wrongs[1] || '';
+    document.getElementById('f-w3').value = r.wrongs[2] || '';
+    document.getElementById('form-title').textContent = 'แก้ไขข้อสอบ';
+    document.getElementById('save-q-btn').textContent = 'บันทึกการแก้ไข';
+    document.getElementById('cancel-edit-btn').classList.remove('hidden');
+    document.getElementById('f-q').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  async function saveQuestion() {
+    const q = document.getElementById('f-q').value.trim();
+    const correct = document.getElementById('f-c').value.trim();
+    const wrongs = ['f-w1','f-w2','f-w3'].map(id => document.getElementById(id).value.trim()).filter(Boolean);
+    if (!q || !correct || wrongs.length < 2) {
+      alert('กรุณากรอกโจทย์ คำตอบที่ถูก และตัวเลือกผิดอย่างน้อย 2 ข้อ');
+      return;
+    }
+    const btn = document.getElementById('save-q-btn');
+    btn.disabled = true;
+    const res = await api(editingId
+      ? { action: 'update', id: editingId, q, correct, wrongs }
+      : { action: 'add', q, correct, wrongs });
+    btn.disabled = false;
+    if (!res.ok) { alert('บันทึกไม่สำเร็จ: ' + (res.error || '')); return; }
+    resetForm();
+    await refreshAdmin();
+  }
+
+  async function deleteQuestion(id) {
+    if (!confirm('ยืนยันการลบข้อสอบข้อนี้? (ลบแล้วกู้คืนไม่ได้ ถ้าเพียงต้องการพักใช้ ให้เอาติ๊ก "เปิดใช้ในข้อสอบ" ออกแทน)')) return;
+    const res = await api({ action: 'delete', id });
+    if (!res.ok) { alert('ลบไม่สำเร็จ: ' + (res.error || '')); return; }
+    await refreshAdmin();
+  }
+
+  async function toggleQuestion(id, active) {
+    const res = await api({ action: 'toggle', id, active });
+    if (!res.ok) alert('เปลี่ยนสถานะไม่สำเร็จ: ' + (res.error || ''));
+    await refreshAdmin();
+  }
+
+  async function saveCount() {
+    const count = parseInt(document.getElementById('exam-count').value, 10);
+    if (isNaN(count) || count < 0) { alert('กรุณากรอกจำนวนข้อเป็นตัวเลข 0 ขึ้นไป'); return; }
+    const res = await api({ action: 'setCount', count });
+    alert(res.ok ? 'บันทึกจำนวนข้อเรียบร้อยแล้ว' : 'บันทึกไม่สำเร็จ: ' + (res.error || ''));
+  }
+
+  async function importDefaults() {
+    const msg = adminRows.length > 0
+      ? `ในคลังมีข้อสอบอยู่แล้ว ${adminRows.length} ข้อ การนำเข้าจะ "เพิ่มต่อท้าย" ${BUILTIN_COUNT} ข้อ (อาจซ้ำกับของเดิม) ยืนยันหรือไม่?`
+      : `นำเข้าข้อสอบเริ่มต้น ${BUILTIN_COUNT} ข้อเข้าคลังข้อสอบ ยืนยันหรือไม่?`;
+    if (!confirm(msg)) return;
+    const items = rawQuestions.map(q => ({ q: q.q, correct: q.a[0], wrongs: q.a.slice(1) }));
+    const res = await api({ action: 'import', items });
+    if (!res.ok) { alert('นำเข้าไม่สำเร็จ: ' + (res.error || '')); return; }
+    await refreshAdmin();
+    alert('นำเข้าข้อสอบเรียบร้อยแล้ว');
   }
 </script>
 
